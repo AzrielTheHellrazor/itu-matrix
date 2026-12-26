@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ITU MATRIX Website
 
-## Getting Started
+Official website for **ITU MATRIX** (Materials R&D and Innovative Solutions Team) at Istanbul Technical University's Faculty of Chemical and Metallurgical Engineering.
 
-First, run the development server:
+## Overview
+
+- **Homepage (`/`):** Interactive 3D crystal lattice hero, team mission/vision and focus areas, research project showcase, and 2026-2027 team roster.
+- **Project Subpages (`/<slug>`):** Dedicated static page for each research project with experimental parameters, characterization methods, work packages, and laboratory figures:
+  - `/eelisa-rpet-pp` (MAT-01: Nanoclay-Reinforced rPET/PP Microfibrillar Composites)
+  - `/ti64-ebm` (MAT-02: Induction Heat Treatment and Grit Blasting of EBM Ti-6Al-4V)
+  - `/apricot-hard-carbon` (MAT-03: N/P-Doped Hard Carbon Anodes from Apricot Kernel Shells)
+- **Bilingual & Themed:** Built-in EN/TR language switcher and dark/light theme toggle.
+
+## Local Development
+
+Requires [Bun](https://bun.sh) (v1.3+).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Build & Lint
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+bun run lint
+bun run build
+bun run start
+```
 
-## Learn More
+## Adding or Editing Projects
 
-To learn more about Next.js, take a look at the following resources:
+All project content (EN and TR) lives in `data/i18n.ts` under `TRANSLATIONS.en.research.projects` and `TRANSLATIONS.tr.research.projects`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Add a new entry with a URL-friendly `id` (for example, `my-project`) to both `en` and `tr` project arrays.
+2. Place any project images under `public/projects/<id>/` and reference them in `detail.figures`.
+3. Next.js automatically generates the static subpage at `/<id>` and adds it to `sitemap.xml` on build.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+app/
+  page.tsx            # Homepage
+  [slug]/page.tsx     # Dynamic static project subpages
+  sitemap.ts          # Auto-generated sitemap including project routes
+components/           # UI sections, 3D lattice viewport, navbar, project dossier view
+data/
+  i18n.ts             # EN/TR copy and research project data
+  materials-data.ts   # Types, crystal lattice geometry, and team roster
+public/
+  projects/           # Project micrographs and plots
+```
