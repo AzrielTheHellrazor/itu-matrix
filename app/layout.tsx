@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   ),
   title: "ITU MATRIX | Metallurgy & Materials Science",
   description:
-    "Student-led metallurgy and materials science team at Istanbul Technical University advancing alloy design, composite matrices, powder metallurgy, and phase characterization.",
+    "Student research team founded in October 2025 at Istanbul Technical University, working on aerospace, energy, sustainable and multifunctional materials.",
   keywords: [
     "ITU Matrix",
     "Metallurgy",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "ITU MATRIX | Metallurgy & Materials Science",
     description:
-      "Student-led metallurgy and materials science team at Istanbul Technical University advancing alloy design, composite matrices, and phase characterization.",
+      "Student research team founded in October 2025 at Istanbul Technical University, working on aerospace, energy, sustainable and multifunctional materials.",
     type: "website",
     locale: "en_US",
     siteName: "ITU MATRIX",

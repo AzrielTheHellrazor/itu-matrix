@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { MatrixAtomLogo } from "@/components/matrix-atom-logo";
 
 export type IntroPhase = "playing" | "exiting" | "done";
@@ -53,9 +54,11 @@ const OVERLAY_EXIT_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
  * conditionally gating or unmounting page children during SSR or hydration.
  */
 export function IntroProvider({ children }: { children: React.ReactNode }) {
-  const [phase, setPhase] = useState<IntroPhase>("playing");
-  const [isRevealed, setIsRevealed] = useState<boolean>(false);
-  const [isOverlayMounted, setIsOverlayMounted] = useState<boolean>(true);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const [phase, setPhase] = useState<IntroPhase>(isHome ? "playing" : "done");
+  const [isRevealed, setIsRevealed] = useState<boolean>(!isHome);
+  const [isOverlayMounted, setIsOverlayMounted] = useState<boolean>(isHome);
 
   const completeIntro = useCallback(() => {
     setPhase("done");
@@ -64,7 +67,7 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
+    if (typeof window === "undefined" || !isHome) {
       return;
     }
 
@@ -100,7 +103,7 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
       window.clearTimeout(fallbackDoneTimer);
       mediaQuery?.removeEventListener("change", handleMotionPreferenceChange);
     };
-  }, [completeIntro]);
+  }, [completeIntro, isHome]);
 
   useEffect(() => {
     if (phase !== "exiting" || !isOverlayMounted) {

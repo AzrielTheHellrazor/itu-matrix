@@ -1,4 +1,4 @@
-export type LatticeSystem = "BCC" | "FCC" | "HCP";
+export type LatticeSystem = "SC" | "BCC" | "FCC" | "HCP";
 
 export interface AtomNode {
   position: [number, number, number];
@@ -25,6 +25,16 @@ export interface LatticeSpec {
   accentHex: string;
 }
 
+export interface ProjectDetail {
+  badge: string;
+  title: string;
+  problem: string;
+  method: string;
+  result: string;
+  team?: string;
+  guidance?: string;
+}
+
 export interface ResearchProject {
   id: string;
   code: string;
@@ -33,7 +43,75 @@ export interface ResearchProject {
   summary: string;
   metrics: { label: string; value: string }[];
   accent: "cyan" | "violet" | "amber";
+  detail?: ProjectDetail;
 }
+
+export type TeamRole =
+  | "captain"
+  | "viceCaptain"
+  | "sustainableLead"
+  | "aerospaceLead"
+  | "energyLead"
+  | "sponsorshipLead"
+  | "prLead"
+  | "secretary"
+  | "clerk"
+  | "treasurer"
+  | "boardSubstitute"
+  | "auditChair"
+  | "auditMember"
+  | "auditSubstitute";
+
+export interface TeamMember {
+  name: string;
+  role: TeamRole;
+}
+
+/** 2026–2027 Proje Takımları Faaliyet Raporu'ndaki kadro (yalnızca ad ve görev). */
+export const TEAM_ROSTER: {
+  advisor: string;
+  board: TeamMember[];
+  audit: TeamMember[];
+  members: string[];
+} = {
+  advisor: "Prof. Dr. Murat Baydoğan",
+  board: [
+    { name: "Samet Gökberk Gök", role: "captain" },
+    { name: "Arman Can", role: "viceCaptain" },
+    { name: "Ahmet Necib Basmacı", role: "sustainableLead" },
+    { name: "Muhammed Talha Yumuk", role: "aerospaceLead" },
+    { name: "Melikenur Ayan", role: "energyLead" },
+    { name: "Mehmet Göktuğ Karoğlu", role: "sponsorshipLead" },
+    { name: "Nida Zeynep Atalay", role: "prLead" },
+    { name: "Atahan Mert Akman", role: "secretary" },
+    { name: "Ece Doğan", role: "clerk" },
+    { name: "Selim Özbek", role: "treasurer" },
+    { name: "Murathan Çalışkan", role: "boardSubstitute" },
+    { name: "Emre Tunçanoğlu", role: "boardSubstitute" },
+  ],
+  audit: [
+    { name: "Şevval Çapak", role: "auditChair" },
+    { name: "Sudenaz Karadeniz", role: "auditMember" },
+    { name: "Nefise Beril Ocaklı", role: "auditMember" },
+    { name: "Nisa Kahrıman", role: "auditSubstitute" },
+    { name: "Cemre Yüksel", role: "auditSubstitute" },
+  ],
+  members: [
+    "Çağlar Yıldırım",
+    "Efe Erdoğan",
+    "Memduh Akat",
+    "Yiğit Sevim",
+    "Furkan Serdaroğlu",
+    "Sebahat Mucuk",
+    "Esma Ertaş",
+    "Esmanur Özgirgin",
+    "Tuna Yurtseven",
+    "Sudenaz Öztürk",
+    "Ediz Alp Durmaz",
+    "Cemre Haccacoğlu",
+    "Miray Orhan",
+  ],
+};
 
 export interface SubteamDivision {
   id: string;
@@ -75,6 +153,14 @@ export const CLUB_INFO = {
 
 export const LATTICE_SPECS: LatticeSpec[] = [
   {
+    id: "SC",
+    name: "Simple Cubic (SC)",
+    materialExample: "α-Po",
+    packingFactor: "0.52",
+    coordinationNumber: 6,
+    accentHex: "#21D4FD",
+  },
+  {
     id: "BCC",
     name: "Body-Centered Cubic (BCC)",
     materialExample: "α-Fe / β-Ti",
@@ -101,7 +187,7 @@ export const LATTICE_SPECS: LatticeSpec[] = [
 ];
 
 export function getLatticeSpec(latticeType: LatticeSystem): LatticeSpec {
-  return LATTICE_SPECS.find((s) => s.id === latticeType) ?? LATTICE_SPECS[0];
+  return LATTICE_SPECS.find((s) => s.id === latticeType) ?? LATTICE_SPECS[1];
 }
 
 function buildCubeEdges(s: number): BondEdge[] {
@@ -138,6 +224,21 @@ function buildCubeEdges(s: number): BondEdge[] {
 
 export function getLatticeGeometry(latticeType: LatticeSystem): LatticeGeometryData {
   const s = 0.85;
+
+  if (latticeType === "SC") {
+    const corners: [number, number, number][] = [];
+    for (const x of [-s, s]) {
+      for (const y of [-s, s]) {
+        for (const z of [-s, s]) {
+          corners.push([x, y, z]);
+        }
+      }
+    }
+    return {
+      atoms: corners.map((position): AtomNode => ({ position, role: "host" })),
+      edges: buildCubeEdges(s).map((edge): BondEdge => ({ ...edge, kind: "bond" })),
+    };
+  }
 
   if (latticeType === "FCC") {
     const corners: [number, number, number][] = [];

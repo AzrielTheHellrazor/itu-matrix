@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
-import { Layers, Pause, Play, RotateCcw } from "lucide-react";
+import { Pause, Play, RotateCcw } from "lucide-react";
 import { useIntroSequence } from "@/components/intro-splash";
 import { useSitePreferences } from "@/components/site-preferences";
 import { TRANSLATIONS } from "@/data/i18n";
@@ -28,30 +28,20 @@ const CrystalLatticeViewport = dynamic(
   }
 );
 
-const STAGE_MODES: StageModelType[] = ["MFC", "BCC", "FCC", "HCP"];
+const STAGE_MODES: StageModelType[] = ["SC", "BCC", "FCC", "HCP"];
 const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function Hero() {
-  const [activeLattice, setActiveLattice] = useState<StageModelType>("MFC");
+  const [activeLattice, setActiveLattice] = useState<StageModelType>("SC");
   const [resetNonce, setResetNonce] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [exploded, setExploded] = useState<boolean>(false);
   const { isRevealed } = useIntroSequence();
   const prefersReducedMotion = useReducedMotion();
   const { lang } = useSitePreferences();
   const t = TRANSLATIONS[lang].hero;
   const shouldRevealHero = isRevealed || Boolean(prefersReducedMotion);
 
-  const isComposite = activeLattice === "MFC";
-  const currentSpec = isComposite
-    ? {
-        id: "MFC" as const,
-        materialExample: t.mfcReadout,
-        packingFactor: "rPET/PP",
-        coordinationNumber: "Nanoclay",
-        accentHex: "#21D4FD",
-      }
-    : getLatticeSpec(activeLattice);
+  const currentSpec = getLatticeSpec(activeLattice);
 
   return (
     <section
@@ -132,11 +122,11 @@ export function Hero() {
                 {t.ctaResearch}
               </a>
               <a
-                href="#subteams"
-                data-testid="hero-cta-subteams"
+                href="#team"
+                data-testid="hero-cta-team"
                 className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-md border border-white/[0.12] bg-surface text-sm font-medium text-zinc-200 hover:border-white/[0.24] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
               >
-                {t.ctaSubteams}
+                {t.ctaTeam}
               </a>
             </motion.div>
           </div>
@@ -183,8 +173,7 @@ export function Hero() {
                 >
                   {STAGE_MODES.map((mode) => {
                     const isSelected = activeLattice === mode;
-                    const specExists =
-                      mode === "MFC" || LATTICE_SPECS.some((s) => s.id === mode);
+                    const specExists = LATTICE_SPECS.some((s) => s.id === mode);
                     if (!specExists) return null;
                     return (
                       <button
@@ -215,24 +204,6 @@ export function Hero() {
                     );
                   })}
                 </div>
-
-                {isComposite && (
-                  <button
-                    type="button"
-                    data-testid="composite-explode-btn"
-                    aria-pressed={exploded}
-                    onClick={() => setExploded((v) => !v)}
-                    aria-label={exploded ? t.collapseLayers : t.explodeLayers}
-                    title={exploded ? t.collapseLayers : t.explodeLayers}
-                    className={`min-h-[36px] min-w-[36px] px-2.5 flex items-center justify-center gap-1.5 rounded-md border backdrop-blur-md text-xs font-mono transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
-                      exploded
-                        ? "border-accent-cyan/50 bg-[#0B0B0E]/90 text-accent-cyan"
-                        : "border-white/[0.1] bg-[#0B0B0E]/85 text-zinc-300 hover:text-white hover:border-white/[0.22]"
-                    }`}
-                  >
-                    <Layers className="w-3.5 h-3.5" />
-                  </button>
-                )}
 
                 <button
                   type="button"
@@ -265,46 +236,18 @@ export function Hero() {
                 data-testid="lattice-spec-readout"
                 className="hidden sm:flex items-center gap-2 absolute top-4 right-4 z-10 px-3 py-1.5 rounded-md border border-white/[0.08] bg-[#0B0B0E]/80 backdrop-blur-md font-mono text-[11px] text-zinc-300"
               >
-                {isComposite ? (
-                  <span>{t.mfcReadout}</span>
-                ) : (
-                  <>
-                    <span>{currentSpec.materialExample}</span>
-                    <span className="text-zinc-400">·</span>
-                    <span>APF {currentSpec.packingFactor}</span>
-                    <span className="text-zinc-400">·</span>
-                    <span>CN {currentSpec.coordinationNumber}</span>
-                  </>
-                )}
+                <span>{currentSpec.materialExample}</span>
+                <span className="text-zinc-400">·</span>
+                <span>APF {currentSpec.packingFactor}</span>
+                <span className="text-zinc-400">·</span>
+                <span>CN {currentSpec.coordinationNumber}</span>
               </div>
-
-              {/* Bottom-left Composite Legend when MFC is active */}
-              {isComposite && (
-                <div
-                  data-testid="mfc-legend"
-                  className="absolute bottom-4 left-4 z-10 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-md border border-white/[0.08] bg-[#0B0B0E]/80 backdrop-blur-md font-mono text-[11px] text-zinc-300"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-zinc-400" />
-                    {t.mfcLegendMatrix}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-accent-cyan" />
-                    {t.mfcLegendFibril}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-accent-amber" />
-                    {t.mfcLegendClay}
-                  </span>
-                </div>
-              )}
 
               {/* 3D Canvas */}
               <CrystalLatticeViewport
                 latticeType={activeLattice}
                 resetNonce={resetNonce}
                 isPaused={isPaused}
-                exploded={exploded}
                 accentHex={currentSpec.accentHex}
               />
             </div>

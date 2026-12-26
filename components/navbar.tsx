@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { useIntroSequence } from "@/components/intro-splash";
@@ -14,19 +15,22 @@ export interface NavbarProps {
 }
 
 export function Navbar({ className = "" }: NavbarProps) {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [isOpen, setIsOpen] = useState(false);
-  const [activeHref, setActiveHref] = useState<string>("#research");
+  const [activeHref, setActiveHref] = useState<string>("#about");
   const pendingScrollIdRef = useRef<string | null>(null);
   const { isRevealed } = useIntroSequence();
   const prefersReducedMotion = useReducedMotion();
   const { lang, setLang, theme, toggleTheme } = useSitePreferences();
   const t = TRANSLATIONS[lang].nav;
-  const shouldRevealNav = isRevealed || Boolean(prefersReducedMotion);
+  const shouldRevealNav = !isHome || isRevealed || Boolean(prefersReducedMotion);
+  const currentActiveHref = isHome ? activeHref : "#research";
 
   const navLinks = [
+    { href: "#about", label: t.about },
     { href: "#research", label: t.research },
-    { href: "#subteams", label: t.subteams },
-    { href: "#achievements", label: t.achievements },
+    { href: "#team", label: t.team },
     { href: "#partners", label: t.partners },
   ];
 
@@ -47,6 +51,10 @@ export function Navbar({ className = "" }: NavbarProps) {
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
+    if (!isHome) {
+      setIsOpen(false);
+      return;
+    }
     e.preventDefault();
     const targetId = href.startsWith("#") ? href.slice(1) : href;
     pendingScrollIdRef.current = targetId;
@@ -146,12 +154,13 @@ export function Navbar({ className = "" }: NavbarProps) {
       <div className="max-w-6xl mx-auto px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-4">
         {/* Brand Monogram */}
         <Link
-          href="#overview"
+          href={isHome ? "#overview" : "/"}
           onClick={(e) => {
-            if (isOpen) {
+            if (isOpen && isHome) {
               handleMobileAnchorClick(e, "#overview");
             } else {
-              setActiveHref("#research");
+              setIsOpen(false);
+              setActiveHref("#about");
             }
           }}
           className="flex items-center gap-3 group shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
@@ -189,11 +198,12 @@ export function Navbar({ className = "" }: NavbarProps) {
           className="hidden md:flex flex-wrap items-center justify-center min-w-0 gap-1"
         >
           {navLinks.map((link) => {
-            const isActive = activeHref === link.href;
+            const isActive = currentActiveHref === link.href;
+            const resolvedHref = isHome ? link.href : `/${link.href}`;
             return (
-              <a
+              <Link
                 key={link.href}
-                href={link.href}
+                href={resolvedHref}
                 onClick={() => setActiveHref(link.href)}
                 className="relative px-3 py-1.5 rounded-md text-xs font-mono font-medium text-zinc-300 hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
               >
@@ -205,7 +215,7 @@ export function Navbar({ className = "" }: NavbarProps) {
                   />
                 )}
                 {link.label}
-              </a>
+              </Link>
             );
           })}
         </nav>
@@ -249,22 +259,22 @@ export function Navbar({ className = "" }: NavbarProps) {
             className="md:hidden absolute inset-x-0 top-full overflow-hidden border-b border-white/[0.08] bg-[#0B0B0E]/95 backdrop-blur-xl px-6 pt-3 pb-6 space-y-2 z-50"
           >
             <div className="grid grid-cols-1 gap-1.5">
-              <a
-                href="#overview"
+              <Link
+                href={isHome ? "#overview" : "/"}
                 onClick={(e) => handleMobileAnchorClick(e, "#overview")}
                 className="min-h-[44px] px-3 py-2.5 flex items-center rounded-md font-mono text-xs text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
               >
                 {t.overview}
-              </a>
+              </Link>
               {navLinks.map((link) => (
-                <a
+                <Link
                   key={link.href}
-                  href={link.href}
+                  href={isHome ? link.href : `/${link.href}`}
                   onClick={(e) => handleMobileAnchorClick(e, link.href)}
                   className="min-h-[44px] px-3 py-2.5 flex items-center rounded-md font-mono text-xs text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
                 >
                   {link.label}
-                </a>
+                </Link>
               ))}
             </div>
           </motion.div>
