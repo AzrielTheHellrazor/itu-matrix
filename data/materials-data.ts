@@ -25,12 +25,37 @@ export interface LatticeSpec {
   accentHex: string;
 }
 
+export interface ProjectParameterRow {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+export interface ProjectWorkPackage {
+  code: string;
+  title: string;
+  period: string;
+  weight?: string;
+  deliverable: string;
+}
+
+export interface ProjectFigure {
+  src: string;
+  caption: string;
+  kind: "sem" | "plot";
+}
+
 export interface ProjectDetail {
   badge: string;
   title: string;
   problem: string;
   method: string;
   result: string;
+  specs?: { label: string; value: string }[];
+  parameters?: ProjectParameterRow[];
+  characterization?: string[];
+  workPackages?: ProjectWorkPackage[];
+  figures?: ProjectFigure[];
   team?: string;
   guidance?: string;
 }
