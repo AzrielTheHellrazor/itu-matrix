@@ -5,7 +5,7 @@ Official website for **ITU MATRIX** (Materials R&D and Innovative Solutions Team
 ## Overview
 
 - **Homepage (`/`):** Interactive 3D crystal lattice hero, team mission/vision and focus areas, research project showcase, and 2026-2027 team roster.
-- **Project Subpages (`/<slug>`):** Dedicated static page for each research project with experimental parameters, characterization methods, work packages, and laboratory figures:
+- **Project Subpages (`/<slug>`):** Dedicated static page for each research project with its challenge, outcome/target, laboratory figures, and project team:
   - `/eelisa-rpet-pp` (MAT-01: Nanoclay-Reinforced rPET/PP Microfibrillar Composites)
   - `/ti64-ebm` (MAT-02: Induction Heat Treatment and Grit Blasting of EBM Ti-6Al-4V)
   - `/apricot-hard-carbon` (MAT-03: N/P-Doped Hard Carbon Anodes from Apricot Kernel Shells)

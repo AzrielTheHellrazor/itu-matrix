@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PROJECT_SLUGS, getProjectBySlug } from "@/data/i18n";
@@ -47,7 +48,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProjectPage({
+async function ProjectContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -59,4 +60,20 @@ export default async function ProjectPage({
   }
 
   return <ProjectDetailView slug={slug} />;
+}
+
+function ProjectFallback() {
+  return <div aria-busy="true" className="min-h-screen" />;
+}
+
+export default function ProjectPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<ProjectFallback />}>
+      <ProjectContent params={params} />
+    </Suspense>
+  );
 }

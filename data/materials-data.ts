@@ -25,20 +25,6 @@ export interface LatticeSpec {
   accentHex: string;
 }
 
-export interface ProjectParameterRow {
-  label: string;
-  value: string;
-  note?: string;
-}
-
-export interface ProjectWorkPackage {
-  code: string;
-  title: string;
-  period: string;
-  weight?: string;
-  deliverable: string;
-}
-
 export interface ProjectFigure {
   src: string;
   caption: string;
@@ -49,12 +35,7 @@ export interface ProjectDetail {
   badge: string;
   title: string;
   problem: string;
-  method: string;
   result: string;
-  specs?: { label: string; value: string }[];
-  parameters?: ProjectParameterRow[];
-  characterization?: string[];
-  workPackages?: ProjectWorkPackage[];
   figures?: ProjectFigure[];
   team?: string;
   guidance?: string;
@@ -107,19 +88,14 @@ export const TEAM_ROSTER: {
     { name: "Muhammed Talha Yumuk", role: "aerospaceLead" },
     { name: "Melikenur Ayan", role: "energyLead" },
     { name: "Mehmet Göktuğ Karoğlu", role: "sponsorshipLead" },
-    { name: "Nida Zeynep Atalay", role: "prLead" },
     { name: "Atahan Mert Akman", role: "secretary" },
     { name: "Ece Doğan", role: "clerk" },
     { name: "Selim Özbek", role: "treasurer" },
-    { name: "Murathan Çalışkan", role: "boardSubstitute" },
-    { name: "Emre Tunçanoğlu", role: "boardSubstitute" },
   ],
   audit: [
     { name: "Şevval Çapak", role: "auditChair" },
     { name: "Sudenaz Karadeniz", role: "auditMember" },
     { name: "Nefise Beril Ocaklı", role: "auditMember" },
-    { name: "Nisa Kahrıman", role: "auditSubstitute" },
-    { name: "Cemre Yüksel", role: "auditSubstitute" },
   ],
   members: [
     "Çağlar Yıldırım",
@@ -135,6 +111,11 @@ export const TEAM_ROSTER: {
     "Ediz Alp Durmaz",
     "Cemre Haccacoğlu",
     "Miray Orhan",
+    "Nida Zeynep Atalay",
+    "Murathan Çalışkan",
+    "Emre Tunçanoğlu",
+    "Nisa Kahrıman",
+    "Cemre Yüksel",
   ],
 };
 
