@@ -16,7 +16,7 @@ const config: Config = {
         "bg-surface": "var(--bg-surface, #111115)",
         "bg-surface-elevated": "var(--bg-surface-elevated, #17171C)",
         "bg-surface-hover": "var(--bg-surface-hover, #1D1D24)",
-        "accent-purple": "var(--accent-purple, #AF52DE)",
+        "accent-purple": "var(--accent-purple, #8B3FD1)",
         "accent-cyan": "var(--accent-cyan, #21D4FD)",
         "accent-amber": "var(--accent-amber, #F59E0B)",
         "border-subtle": "var(--border-subtle, rgba(255, 255, 255, 0.08))",

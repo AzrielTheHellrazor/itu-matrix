@@ -37,6 +37,7 @@ export interface ProjectDetail {
   problem: string;
   result: string;
   figures?: ProjectFigure[];
+  lead?: string;
   team?: string;
   guidance?: string;
 }
@@ -50,6 +51,17 @@ export interface ResearchProject {
   metrics: { label: string; value: string }[];
   accent: "cyan" | "violet" | "amber";
   detail?: ProjectDetail;
+}
+
+export type ResearchTheme =
+  | "sustainable"
+  | "aerospace"
+  | "energy"
+  | "multifunctional";
+
+export interface SiteProject
+  extends Omit<ResearchProject, "metrics" | "accent"> {
+  theme: ResearchTheme;
 }
 
 export type TeamRole =
@@ -78,7 +90,6 @@ export const TEAM_ROSTER: {
   advisor: string;
   board: TeamMember[];
   audit: TeamMember[];
-  members: string[];
 } = {
   advisor: "Prof. Dr. Murat Baydoğan",
   board: [
@@ -93,29 +104,9 @@ export const TEAM_ROSTER: {
     { name: "Selim Özbek", role: "treasurer" },
   ],
   audit: [
-    { name: "Şevval Çapak", role: "auditChair" },
-    { name: "Sudenaz Karadeniz", role: "auditMember" },
+    { name: "Ahmet Sungur Bedir", role: "auditChair" },
+    { name: "Şevval Çapak", role: "auditMember" },
     { name: "Nefise Beril Ocaklı", role: "auditMember" },
-  ],
-  members: [
-    "Çağlar Yıldırım",
-    "Efe Erdoğan",
-    "Memduh Akat",
-    "Yiğit Sevim",
-    "Furkan Serdaroğlu",
-    "Sebahat Mucuk",
-    "Esma Ertaş",
-    "Esmanur Özgirgin",
-    "Tuna Yurtseven",
-    "Sudenaz Öztürk",
-    "Ediz Alp Durmaz",
-    "Cemre Haccacoğlu",
-    "Miray Orhan",
-    "Nida Zeynep Atalay",
-    "Murathan Çalışkan",
-    "Emre Tunçanoğlu",
-    "Nisa Kahrıman",
-    "Cemre Yüksel",
   ],
 };
 
@@ -509,3 +500,6 @@ export const LAB_FOCUS_AREAS: LabFocusArea[] = [
   { id: "composites-lab", name: "Composite & Polymer Matrices", scope: "Reinforced Systems" },
   { id: "sem-xrd", name: "Electron Microscopy & XRD", scope: "Phase Characterization" },
 ];
+
+/** Takıma katılım başvuru formu. */
+export const JOIN_FORM_URL = "https://forms.gle/orVSoYkhxwvAL4oZA";

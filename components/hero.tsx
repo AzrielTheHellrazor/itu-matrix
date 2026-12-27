@@ -7,7 +7,7 @@ import { Pause, Play, RotateCcw } from "lucide-react";
 import { useIntroSequence } from "@/components/intro-splash";
 import { useSitePreferences } from "@/components/site-preferences";
 import { TRANSLATIONS } from "@/data/i18n";
-import { LATTICE_SPECS, getLatticeSpec } from "@/data/materials-data";
+import { JOIN_FORM_URL, LATTICE_SPECS, getLatticeSpec } from "@/data/materials-data";
 import type { StageModelType } from "@/components/crystal-lattice-model";
 
 const CrystalLatticeViewport = dynamic(
@@ -20,7 +20,7 @@ const CrystalLatticeViewport = dynamic(
         className="w-full h-full flex flex-col items-center justify-center bg-surface rounded-xl p-8"
       >
         <div className="h-6 w-6 rounded-full border border-white/15 border-t-accent-cyan animate-spin mb-3" />
-        <span className="font-mono text-xs tracking-widest uppercase text-zinc-400">
+        <span className="text-xs tracking-widest uppercase text-zinc-400">
           Loading 3D Stage
         </span>
       </div>
@@ -28,11 +28,11 @@ const CrystalLatticeViewport = dynamic(
   }
 );
 
-const STAGE_MODES: StageModelType[] = ["SC", "BCC", "FCC", "HCP"];
+const STAGE_MODES: StageModelType[] = ["HCP", "SC", "BCC", "FCC"];
 const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function Hero() {
-  const [activeLattice, setActiveLattice] = useState<StageModelType>("SC");
+  const [activeLattice, setActiveLattice] = useState<StageModelType>("HCP");
   const [resetNonce, setResetNonce] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const { isRevealed } = useIntroSequence();
@@ -63,11 +63,11 @@ export function Hero() {
                   ? { duration: 0 }
                   : { duration: 0.52, delay: 0.04, ease: EDITORIAL_EASE }
               }
-              className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.14em] uppercase text-zinc-400 mb-6"
+              className="inline-flex items-center gap-2.5 text-sm sm:text-base font-medium tracking-[0.08em] uppercase text-zinc-200 mb-6"
             >
               <span
                 aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-accent-cyan"
+                className="h-2 w-2 shrink-0 rounded-full bg-accent-purple shadow-[0_0_10px_2px_rgba(139,63,209,0.55)]"
               />
               <span>{t.eyebrow}</span>
             </motion.div>
@@ -84,6 +84,8 @@ export function Hero() {
               }
               className="text-4xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.08] text-zinc-100 mb-5"
             >
+              {/* Brand name for search engines and screen readers; the logo shows it visually */}
+              <span className="sr-only">{lang === "tr" ? "İTÜ MATRIX — " : "ITU MATRIX — "}</span>
               {t.headline}
             </motion.h1>
 
@@ -127,6 +129,15 @@ export function Hero() {
                 className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-md border border-white/[0.12] bg-surface text-sm font-medium text-zinc-200 hover:border-white/[0.24] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
               >
                 {t.ctaTeam}
+              </a>
+              <a
+                href={JOIN_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="hero-cta-join"
+                className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-md bg-accent-purple text-white text-sm font-semibold shadow-[0_0_24px_-6px_rgba(139,63,209,0.6)] hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-purple focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+              >
+                {t.ctaJoin}
               </a>
             </motion.div>
           </div>
@@ -182,7 +193,7 @@ export function Hero() {
                         data-testid={`lattice-btn-${mode}`}
                         aria-pressed={isSelected}
                         onClick={() => setActiveLattice(mode)}
-                        className={`relative min-h-[28px] min-w-[44px] px-2.5 py-1 rounded text-xs font-mono font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
+                        className={`relative min-h-[28px] min-w-[44px] px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
                           isSelected
                             ? "text-zinc-100"
                             : "text-zinc-400 hover:text-zinc-200"
@@ -234,7 +245,7 @@ export function Hero() {
               {/* Top-right Material Spec Readout */}
               <div
                 data-testid="lattice-spec-readout"
-                className="hidden sm:flex items-center gap-2 absolute top-4 right-4 z-10 px-3 py-1.5 rounded-md border border-white/[0.08] bg-[#0B0B0E]/80 backdrop-blur-md font-mono text-[11px] text-zinc-300"
+                className="hidden sm:flex items-center gap-2 absolute top-4 right-4 z-10 px-3 py-1.5 rounded-md border border-white/[0.08] bg-[#0B0B0E]/80 backdrop-blur-md text-xs text-zinc-300"
               >
                 <span>{currentSpec.materialExample}</span>
                 <span className="text-zinc-400">·</span>

@@ -55,7 +55,7 @@ const OVERLAY_EXIT_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
  */
 export function IntroProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const isHome = /^\/(tr|en)\/?$/.test(pathname);
   const [phase, setPhase] = useState<IntroPhase>(isHome ? "playing" : "done");
   const [isRevealed, setIsRevealed] = useState<boolean>(!isHome);
   const [isOverlayMounted, setIsOverlayMounted] = useState<boolean>(isHome);

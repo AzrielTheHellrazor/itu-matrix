@@ -9,6 +9,7 @@ import { Menu, Moon, Sun, X } from "lucide-react";
 import { useIntroSequence } from "@/components/intro-splash";
 import { useSitePreferences } from "@/components/site-preferences";
 import { TRANSLATIONS } from "@/data/i18n";
+import { JOIN_FORM_URL } from "@/data/materials-data";
 
 export interface NavbarProps {
   className?: string;
@@ -16,7 +17,7 @@ export interface NavbarProps {
 
 export function Navbar({ className = "" }: NavbarProps) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const isHome = /^\/(tr|en)\/?$/.test(pathname);
   const [isOpen, setIsOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string>("#about");
   const pendingScrollIdRef = useRef<string | null>(null);
@@ -24,6 +25,7 @@ export function Navbar({ className = "" }: NavbarProps) {
   const prefersReducedMotion = useReducedMotion();
   const { lang, setLang, theme, toggleTheme } = useSitePreferences();
   const t = TRANSLATIONS[lang].nav;
+  const joinLabel = TRANSLATIONS[lang].hero.ctaJoin;
   const shouldRevealNav = !isHome || isRevealed || Boolean(prefersReducedMotion);
   const currentActiveHref = isHome ? activeHref : "#research";
 
@@ -96,7 +98,7 @@ export function Navbar({ className = "" }: NavbarProps) {
           data-testid="lang-toggle-tr"
           aria-pressed={lang === "tr"}
           onClick={() => setLang("tr")}
-          className={`min-h-[30px] px-2.5 py-1 rounded text-xs font-mono font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
+          className={`min-h-[30px] px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
             lang === "tr"
               ? "bg-white/[0.1] text-zinc-100"
               : "text-zinc-400 hover:text-zinc-200"
@@ -109,7 +111,7 @@ export function Navbar({ className = "" }: NavbarProps) {
           data-testid="lang-toggle-en"
           aria-pressed={lang === "en"}
           onClick={() => setLang("en")}
-          className={`min-h-[30px] px-2.5 py-1 rounded text-xs font-mono font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
+          className={`min-h-[30px] px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
             lang === "en"
               ? "bg-white/[0.1] text-zinc-100"
               : "text-zinc-400 hover:text-zinc-200"
@@ -154,7 +156,7 @@ export function Navbar({ className = "" }: NavbarProps) {
       <div className="max-w-6xl mx-auto px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-4">
         {/* Brand Monogram */}
         <Link
-          href={isHome ? "#overview" : "/"}
+          href={isHome ? "#overview" : `/${lang}`}
           onClick={(e) => {
             if (isOpen && isHome) {
               handleMobileAnchorClick(e, "#overview");
@@ -165,31 +167,20 @@ export function Navbar({ className = "" }: NavbarProps) {
           }}
           className="flex items-center gap-3 group shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
         >
-          <span
-            className="h-9 w-9 rounded-md border border-white/[0.14] bg-surface flex items-center justify-center p-1"
-          >
-            <Image
-              src={
-                theme === "dark"
-                  ? "/itu-matrix-logo-light.png"
-                  : "/itu-matrix-logo-dark.png"
-              }
-              alt="ITU MATRIX"
-              width={28}
-              height={28}
-              unoptimized
-              data-testid="navbar-brand-logo"
-              className="h-7 w-7 object-contain"
-            />
-          </span>
-          <span className="flex flex-col">
-            <span className="font-mono font-semibold tracking-wider text-sm text-zinc-100 group-hover:text-white transition-colors whitespace-nowrap">
-              ITU MATRIX
-            </span>
-            <span className="font-mono text-[10px] tracking-[0.16em] text-zinc-400 uppercase whitespace-nowrap">
-              {t.subtitle}
-            </span>
-          </span>
+          <Image
+            src={
+              theme === "dark"
+                ? "/matrix-wordmark-light.png"
+                : "/matrix-wordmark-dark.png"
+            }
+            alt="ITU MATRIX"
+            width={127}
+            height={36}
+            unoptimized
+            priority
+            data-testid="navbar-brand-logo"
+            className="h-9 w-auto object-contain opacity-90 group-hover:opacity-100 transition-opacity"
+          />
         </Link>
 
         {/* Desktop Navigation */}
@@ -199,13 +190,13 @@ export function Navbar({ className = "" }: NavbarProps) {
         >
           {navLinks.map((link) => {
             const isActive = currentActiveHref === link.href;
-            const resolvedHref = isHome ? link.href : `/${link.href}`;
+            const resolvedHref = isHome ? link.href : `/${lang}${link.href}`;
             return (
               <Link
                 key={link.href}
                 href={resolvedHref}
                 onClick={() => setActiveHref(link.href)}
-                className="relative px-3 py-1.5 rounded-md text-xs font-mono font-medium text-zinc-300 hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                className="relative px-3 py-1.5 rounded-md text-xs font-medium text-zinc-300 hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
               >
                 {isActive && (
                   <motion.span
@@ -221,7 +212,16 @@ export function Navbar({ className = "" }: NavbarProps) {
         </nav>
 
         {/* Desktop Right Controls (TR/EN + Theme) */}
-        <div className="hidden md:flex items-center shrink-0">
+        <div className="hidden md:flex items-center gap-2 shrink-0">
+          <a
+            href={JOIN_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="navbar-join"
+            className="min-h-[36px] inline-flex items-center px-3.5 rounded-md bg-accent-purple text-white shadow-[0_0_18px_-6px_rgba(139,63,209,0.6)] text-xs font-semibold hover:brightness-110 transition whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-purple focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            {joinLabel}
+          </a>
           {controls}
         </div>
 
@@ -260,22 +260,31 @@ export function Navbar({ className = "" }: NavbarProps) {
           >
             <div className="grid grid-cols-1 gap-1.5">
               <Link
-                href={isHome ? "#overview" : "/"}
+                href={isHome ? "#overview" : `/${lang}`}
                 onClick={(e) => handleMobileAnchorClick(e, "#overview")}
-                className="min-h-[44px] px-3 py-2.5 flex items-center rounded-md font-mono text-xs text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                className="min-h-[44px] px-3 py-2.5 flex items-center rounded-md text-xs text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
               >
                 {t.overview}
               </Link>
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
-                  href={isHome ? link.href : `/${link.href}`}
+                  href={isHome ? link.href : `/${lang}${link.href}`}
                   onClick={(e) => handleMobileAnchorClick(e, link.href)}
-                  className="min-h-[44px] px-3 py-2.5 flex items-center rounded-md font-mono text-xs text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                  className="min-h-[44px] px-3 py-2.5 flex items-center rounded-md text-xs text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
                 >
                   {link.label}
                 </Link>
               ))}
+              <a
+                href={JOIN_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="mobile-nav-join"
+                className="min-h-[44px] mt-1 px-3 py-2.5 flex items-center justify-center rounded-md bg-accent-purple text-white text-xs font-semibold hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-purple"
+              >
+                {joinLabel}
+              </a>
             </div>
           </motion.div>
         )}

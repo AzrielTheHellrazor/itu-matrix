@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+import { usePathname, useRouter } from "next/navigation";
 
 export type Lang = "en" | "tr";
 export type Theme = "dark" | "light";
@@ -21,7 +22,6 @@ const SitePreferencesContext = createContext<SitePreferencesContextValue>({
   toggleTheme: () => {},
 });
 
-const LANG_KEY = "itu-matrix-lang";
 const THEME_KEY = "itu-matrix-theme";
 const PREF_EVENT = "itu-matrix-pref-change";
 
@@ -32,16 +32,6 @@ function subscribe(callback: () => void) {
     window.removeEventListener("storage", callback);
     window.removeEventListener(PREF_EVENT, callback);
   };
-}
-
-function getLangSnapshot(): Lang {
-  try {
-    const val = window.localStorage.getItem(LANG_KEY);
-    if (val === "tr" || val === "en") return val;
-  } catch {
-    // Ignore storage errors
-  }
-  return "en";
 }
 
 function getThemeSnapshot(): Theme {
@@ -55,16 +45,16 @@ function getThemeSnapshot(): Theme {
 }
 
 export function SitePreferencesProvider({
+  lang,
   children,
 }: {
+  /** Language from the URL segment (/tr or /en). */
+  lang: Lang;
   children: React.ReactNode;
 }) {
-  const lang = useSyncExternalStore<Lang>(subscribe, getLangSnapshot, () => "en");
+  const router = useRouter();
+  const pathname = usePathname();
   const theme = useSyncExternalStore<Theme>(subscribe, getThemeSnapshot, () => "dark");
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -73,13 +63,12 @@ export function SitePreferencesProvider({
     root.style.colorScheme = theme;
   }, [theme]);
 
+  // Language lives in the URL so each language has its own indexable page.
   const setLang = (next: Lang) => {
-    try {
-      window.localStorage.setItem(LANG_KEY, next);
-      window.dispatchEvent(new Event(PREF_EVENT));
-    } catch {
-      // Ignore storage errors
-    }
+    if (next === lang) return;
+    const rest = pathname.replace(/^\/(tr|en)(?=\/|$)/, "");
+    const hash = typeof window !== "undefined" ? window.location.hash : "";
+    router.push(`/${next}${rest}${hash}`, { scroll: false });
   };
 
   const setTheme = (next: Theme) => {

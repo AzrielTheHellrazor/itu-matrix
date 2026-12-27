@@ -48,7 +48,7 @@ class WebGLErrorBoundary extends Component<
           data-testid="webgl-error-fallback"
           className="w-full h-full flex flex-col items-center justify-center bg-canvas/90 border border-white/10 rounded-xl p-8 text-center"
         >
-          <span className="font-mono text-xs uppercase tracking-widest text-accent-amber mb-2">
+          <span className="text-xs uppercase tracking-widest text-accent-amber mb-2">
             WebGL Viewport Unavailable
           </span>
           <p className="text-sm text-zinc-400 max-w-sm mb-4">
@@ -57,7 +57,7 @@ class WebGLErrorBoundary extends Component<
           <button
             type="button"
             onClick={() => this.setState({ hasError: false })}
-            className="px-4 py-2 rounded-md border border-white/15 bg-surface-elevated text-zinc-100 font-mono text-xs hover:border-white/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+            className="px-4 py-2 rounded-md border border-white/15 bg-surface-elevated text-zinc-100 text-xs hover:border-white/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
           >
             Retry Viewport
           </button>
@@ -153,7 +153,7 @@ export function CrystalLatticeCanvas({
         className="w-full h-full flex flex-col items-center justify-center bg-surface rounded-xl p-8"
       >
         <div className="h-6 w-6 rounded-full border border-white/15 border-t-accent-cyan animate-spin mb-3" />
-        <span className="font-mono text-xs tracking-widest uppercase text-zinc-400">
+        <span className="text-xs tracking-widest uppercase text-zinc-400">
           Loading {latticeType} Unit Cell
         </span>
       </div>
@@ -251,7 +251,7 @@ export function CrystalLatticeCanvas({
           data-testid="webgl-context-lost-fallback"
           className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-canvas/95 border border-white/15 rounded-xl p-8 text-center backdrop-blur-md"
         >
-          <span className="font-mono text-xs uppercase tracking-widest text-accent-amber mb-2">
+          <span className="text-xs uppercase tracking-widest text-accent-amber mb-2">
             WebGL Context Interrupted
           </span>
           <p className="text-sm text-zinc-300 max-w-sm">
