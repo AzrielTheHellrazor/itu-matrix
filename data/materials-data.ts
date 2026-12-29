@@ -143,6 +143,8 @@ export const TEAM_ROSTER: {
     { name: "Miray Orhan", department: "chemical" },
     { name: "Ali Arda Çoban", department: "electronics" },
     { name: "Ediz Alp Durmaz", department: "metallurgy" },
+    { name: "Umut Öztürk", department: "metallurgy" },
+    { name: "Ahmet Burak Ünlü", department: "metallurgy" },
     { name: "Cemre Haccacoğlu", department: "metallurgy" },
     { name: "Batuhan Gönenç", department: "chemistry" },
     { name: "İrem Başar", department: "chemical" },
