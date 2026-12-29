@@ -4,11 +4,11 @@ Official website for **ITU MATRIX** (Materials R&D and Innovative Solutions Team
 
 ## Overview
 
-- **Homepage (`/`):** Interactive 3D crystal lattice hero, team mission/vision and focus areas, research project showcase, and 2026-2027 team roster.
-- **Project Subpages (`/<slug>`):** Dedicated static page for each research project with experimental parameters, characterization methods, work packages, and laboratory figures:
-  - `/eelisa-rpet-pp` (MAT-01: Nanoclay-Reinforced rPET/PP Microfibrillar Composites)
-  - `/ti64-ebm` (MAT-02: Induction Heat Treatment and Grit Blasting of EBM Ti-6Al-4V)
-  - `/apricot-hard-carbon` (MAT-03: N/P-Doped Hard Carbon Anodes from Apricot Kernel Shells)
+- **Homepage (`/`):** Opening screen with who we are, mission, vision and an interactive 3D crystal lattice; focus areas, research project showcase, and the 2026-2027 team roster as a name list colored by department.
+- **Project Subpages (`/<slug>`):** Dedicated static page for each research project with its summary, project team and, where shared, challenge and outcome/target:
+  - `/eelisa-rpet-pp` (MAT-01: Nanoclay-Reinforced Microfibrillar Composite)
+  - `/ti64-ebm` (MAT-02: Induction Heat Treatment in Additive Manufacturing)
+  - `/hybrid-supercapacitor` (MAT-03: Hybrid Supercapacitor)
 - **Bilingual & Themed:** Built-in EN/TR language switcher and dark/light theme toggle.
 
 ## Local Development
@@ -35,7 +35,7 @@ bun run start
 All project content (EN and TR) lives in `data/i18n.ts` under `TRANSLATIONS.en.research.projects` and `TRANSLATIONS.tr.research.projects`.
 
 1. Add a new entry with a URL-friendly `id` (for example, `my-project`) to both `en` and `tr` project arrays.
-2. Place any project images under `public/projects/<id>/` and reference them in `detail.figures`.
+2. `detail.problem` and `detail.result` are optional; leave them out to keep technical details off the page.
 3. Next.js automatically generates the static subpage at `/<id>` and adds it to `sitemap.xml` on build.
 
 ## Project Structure

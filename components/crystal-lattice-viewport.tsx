@@ -9,22 +9,17 @@ import {
 
 export interface CrystalLatticeViewportProps {
   latticeType: StageModelType;
-  resetNonce: number;
-  isPaused: boolean;
   accentHex: string;
 }
 
 export default function CrystalLatticeViewport({
   latticeType,
-  resetNonce,
-  isPaused,
   accentHex,
 }: CrystalLatticeViewportProps) {
   return (
-    <CrystalLatticeCanvas latticeType={latticeType} onResetNonce={resetNonce}>
+    <CrystalLatticeCanvas latticeType={latticeType}>
       <CrystalLatticeModel
         latticeType={latticeType}
-        isPaused={isPaused}
         accentHex={accentHex}
       />
     </CrystalLatticeCanvas>

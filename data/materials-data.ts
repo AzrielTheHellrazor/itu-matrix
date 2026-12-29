@@ -1,8 +1,17 @@
-export type LatticeSystem = "SC" | "BCC" | "FCC" | "HCP";
+export type LatticeSystem =
+  | "SC"
+  | "BCC"
+  | "FCC"
+  | "HCP"
+  | "DIAMOND"
+  | "NACL"
+  | "FLUORITE"
+  | "PEROVSKITE";
 
 export interface AtomNode {
   position: [number, number, number];
-  role: "host" | "solute";
+  /** "minor" marks the small third species, such as oxygen in perovskite. */
+  role: "host" | "solute" | "minor";
 }
 
 export interface BondEdge {
@@ -20,43 +29,20 @@ export interface LatticeSpec {
   id: LatticeSystem;
   name: string;
   materialExample: string;
-  packingFactor: string;
+  /** Atomic packing factor; left out for ionic crystals, where it depends on the compound. */
+  packingFactor?: string;
   coordinationNumber: number;
   accentHex: string;
 }
 
-export interface ProjectParameterRow {
-  label: string;
-  value: string;
-  note?: string;
-}
-
-export interface ProjectWorkPackage {
-  code: string;
-  title: string;
-  period: string;
-  weight?: string;
-  deliverable: string;
-}
-
-export interface ProjectFigure {
-  src: string;
-  caption: string;
-  kind: "sem" | "plot";
-}
-
 export interface ProjectDetail {
-  badge: string;
+  badge?: string;
   title: string;
-  problem: string;
-  method: string;
-  result: string;
-  specs?: { label: string; value: string }[];
-  parameters?: ProjectParameterRow[];
-  characterization?: string[];
-  workPackages?: ProjectWorkPackage[];
-  figures?: ProjectFigure[];
-  team?: string;
+  problem?: string;
+  result?: string;
+  lead?: string;
+  /** Full names; departments are looked up in TEAM_ROSTER. */
+  team?: string[];
   guidance?: string;
 }
 
@@ -69,6 +55,24 @@ export interface ResearchProject {
   metrics: { label: string; value: string }[];
   accent: "cyan" | "violet" | "amber";
   detail?: ProjectDetail;
+}
+
+export type ResearchTheme =
+  | "sustainable"
+  | "aerospace"
+  | "energy"
+  | "multifunctional";
+
+export interface ProjectAwardCopy {
+  name: string;
+  event: string;
+  funding: string;
+}
+
+export interface SiteProject
+  extends Omit<ResearchProject, "metrics" | "accent"> {
+  award?: ProjectAwardCopy;
+  theme: ResearchTheme;
 }
 
 export type TeamRole =
@@ -87,54 +91,68 @@ export type TeamRole =
   | "auditMember"
   | "auditSubstitute";
 
+export type Department =
+  | "metallurgy"
+  | "chemical"
+  | "chemistry"
+  | "management"
+  | "control"
+  | "electronics"
+  | "biology";
+
 export interface TeamMember {
   name: string;
-  role: TeamRole;
+  /** Omitted for members without a board or committee role. */
+  role?: TeamRole;
+  /** Omit when unknown; the tile then shows no department. */
+  department?: Department;
 }
 
-/** 2026–2027 Proje Takımları Faaliyet Raporu'ndaki kadro (yalnızca ad ve görev). */
+/** 2026–2027 Proje Takımları Faaliyet Raporu'ndaki kadro (yalnızca ad, görev ve bölüm). */
 export const TEAM_ROSTER: {
   advisor: string;
   board: TeamMember[];
   audit: TeamMember[];
-  members: string[];
+  members: TeamMember[];
 } = {
   advisor: "Prof. Dr. Murat Baydoğan",
   board: [
-    { name: "Samet Gökberk Gök", role: "captain" },
-    { name: "Arman Can", role: "viceCaptain" },
-    { name: "Ahmet Necib Basmacı", role: "sustainableLead" },
-    { name: "Muhammed Talha Yumuk", role: "aerospaceLead" },
-    { name: "Melikenur Ayan", role: "energyLead" },
-    { name: "Mehmet Göktuğ Karoğlu", role: "sponsorshipLead" },
-    { name: "Nida Zeynep Atalay", role: "prLead" },
-    { name: "Atahan Mert Akman", role: "secretary" },
-    { name: "Ece Doğan", role: "clerk" },
-    { name: "Selim Özbek", role: "treasurer" },
-    { name: "Murathan Çalışkan", role: "boardSubstitute" },
-    { name: "Emre Tunçanoğlu", role: "boardSubstitute" },
+    { name: "Samet Gökberk Gök", role: "captain", department: "metallurgy" },
+    { name: "Arman Can", role: "viceCaptain", department: "metallurgy" },
+    { name: "Melikenur Ayan", role: "energyLead", department: "chemical" },
+    { name: "Ahmet Necib Basmacı", role: "sustainableLead", department: "metallurgy" },
+    { name: "Yaren Yiğit", role: "prLead", department: "biology" },
+    { name: "Muhammed Talha Yumuk", role: "aerospaceLead", department: "metallurgy" },
+    { name: "Mehmet Göktuğ Karoğlu", role: "sponsorshipLead", department: "management" },
+    { name: "Atahan Mert Akman", role: "secretary", department: "chemical" },
+    { name: "Ece Doğan", role: "clerk", department: "metallurgy" },
+    { name: "Selim Özbek", role: "treasurer", department: "metallurgy" },
   ],
   audit: [
-    { name: "Şevval Çapak", role: "auditChair" },
-    { name: "Sudenaz Karadeniz", role: "auditMember" },
-    { name: "Nefise Beril Ocaklı", role: "auditMember" },
-    { name: "Nisa Kahrıman", role: "auditSubstitute" },
-    { name: "Cemre Yüksel", role: "auditSubstitute" },
+    { name: "Ahmet Sungur Bedir", role: "auditChair", department: "chemical" },
+    { name: "Şevval Çapak", role: "auditMember", department: "metallurgy" },
+    { name: "Nefise Beril Ocaklı", role: "auditMember", department: "metallurgy" },
   ],
   members: [
-    "Çağlar Yıldırım",
-    "Efe Erdoğan",
-    "Memduh Akat",
-    "Yiğit Sevim",
-    "Furkan Serdaroğlu",
-    "Sebahat Mucuk",
-    "Esma Ertaş",
-    "Esmanur Özgirgin",
-    "Tuna Yurtseven",
-    "Sudenaz Öztürk",
-    "Ediz Alp Durmaz",
-    "Cemre Haccacoğlu",
-    "Miray Orhan",
+    // Shown in two columns, so departments are mixed in a checkerboard rather than grouped.
+    { name: "Memduh Akat", department: "metallurgy" },
+    { name: "Yiğit Sevim", department: "metallurgy" },
+    { name: "Sebahat Mucuk", department: "control" },
+    { name: "Furkan Serdaroğlu", department: "metallurgy" },
+    { name: "Sudenaz Öztürk", department: "metallurgy" },
+    { name: "Miray Orhan", department: "chemical" },
+    { name: "Ali Arda Çoban", department: "electronics" },
+    { name: "Ediz Alp Durmaz", department: "metallurgy" },
+    { name: "Umut Öztürk", department: "metallurgy" },
+    { name: "Ahmet Burak Ünlü", department: "metallurgy" },
+    { name: "Cemre Haccacoğlu", department: "metallurgy" },
+    { name: "Batuhan Gönenç", department: "chemistry" },
+    { name: "İrem Başar", department: "chemical" },
+    { name: "Nida Zeynep Atalay", department: "metallurgy" },
+    { name: "Emre Tunçanoğlu", department: "metallurgy" },
+    { name: "Mesut Anlak", department: "control" },
+    { name: "Nisa Kahrıman", department: "metallurgy" },
+    { name: "Sudenaz Karadeniz", department: "metallurgy" },
   ],
 };
 
@@ -209,6 +227,35 @@ export const LATTICE_SPECS: LatticeSpec[] = [
     coordinationNumber: 12,
     accentHex: "#F59E0B",
   },
+  {
+    id: "DIAMOND",
+    name: "Diamond Cubic",
+    materialExample: "C / Si / Ge",
+    packingFactor: "0.34",
+    coordinationNumber: 4,
+    accentHex: "#60A5FA",
+  },
+  {
+    id: "NACL",
+    name: "Rock Salt (NaCl)",
+    materialExample: "NaCl / MgO / TiC",
+    coordinationNumber: 6,
+    accentHex: "#34D399",
+  },
+  {
+    id: "FLUORITE",
+    name: "Fluorite (CaF₂)",
+    materialExample: "CaF₂ / CeO₂ / UO₂",
+    coordinationNumber: 8,
+    accentHex: "#F472B6",
+  },
+  {
+    id: "PEROVSKITE",
+    name: "Cubic Perovskite (ABO₃)",
+    materialExample: "SrTiO₃ / BaTiO₃",
+    coordinationNumber: 6,
+    accentHex: "#F87171",
+  },
 ];
 
 export function getLatticeSpec(latticeType: LatticeSystem): LatticeSpec {
@@ -247,8 +294,93 @@ function buildCubeEdges(s: number): BondEdge[] {
   }));
 }
 
+/** Bonds between every pair of the two atom sets that sit `length` apart. */
+function bondsBetween(from: AtomNode[], to: AtomNode[], length: number): BondEdge[] {
+  return from.flatMap((a) =>
+    to
+      .filter(
+        (b) =>
+          Math.abs(
+            Math.hypot(
+              a.position[0] - b.position[0],
+              a.position[1] - b.position[1],
+              a.position[2] - b.position[2]
+            ) - length
+          ) < 0.001
+      )
+      .map((b): BondEdge => ({ start: a.position, end: b.position, kind: "bond" }))
+  );
+}
+
+/** Every point of a 3-step grid across the cell, tagged with how many coordinates are off-center. */
+function cellGrid(s: number): { position: [number, number, number]; order: number }[] {
+  const steps = [-1, 0, 1];
+  return steps.flatMap((x) =>
+    steps.flatMap((y) =>
+      steps.map((z) => ({
+        position: [x * s, y * s, z * s] as [number, number, number],
+        // 0: cell center, 1: face center, 2: edge center, 3: corner
+        order: Math.abs(x) + Math.abs(y) + Math.abs(z),
+      }))
+    )
+  );
+}
+
 export function getLatticeGeometry(latticeType: LatticeSystem): LatticeGeometryData {
   const s = 0.85;
+
+  if (latticeType === "DIAMOND" || latticeType === "FLUORITE") {
+    // FCC framework with tetrahedral sites: half filled in diamond, all eight in fluorite.
+    const framework = cellGrid(s)
+      .filter(({ order }) => order === 1 || order === 3)
+      .map(({ position }): AtomNode => ({ position, role: "host" }));
+    const h = s / 2;
+    const signs = [-1, 1];
+    const tetrahedral = signs.flatMap((x) =>
+      signs.flatMap((y) =>
+        signs
+          .filter((z) => latticeType === "FLUORITE" || x * y * z === -1)
+          .map((z): AtomNode => ({ position: [x * h, y * h, z * h], role: "solute" }))
+      )
+    );
+    return {
+      atoms: [...framework, ...tetrahedral],
+      edges: [
+        ...buildCubeEdges(s),
+        ...bondsBetween(tetrahedral, framework, h * Math.sqrt(3)),
+      ],
+    };
+  }
+
+  if (latticeType === "NACL") {
+    const grid = cellGrid(s);
+    const cations = grid
+      .filter(({ order }) => order % 2 === 0)
+      .map(({ position }): AtomNode => ({ position, role: "solute" }));
+    const anions = grid
+      .filter(({ order }) => order % 2 === 1)
+      .map(({ position }): AtomNode => ({ position, role: "host" }));
+    return {
+      atoms: [...cations, ...anions],
+      edges: bondsBetween(cations, anions, s),
+    };
+  }
+
+  if (latticeType === "PEROVSKITE") {
+    const pick = (order: number, role: AtomNode["role"]) =>
+      cellGrid(s)
+        .filter((site) => site.order === order)
+        .map(({ position }): AtomNode => ({ position, role }));
+    const center = pick(0, "solute");
+    const oxygens = pick(1, "minor");
+    return {
+      atoms: [...pick(3, "host"), ...center, ...oxygens],
+      edges: [
+        ...buildCubeEdges(s),
+        ...bondsBetween(center, oxygens, s),
+      ],
+    };
+  }
 
   if (latticeType === "SC") {
     const corners: [number, number, number][] = [];
@@ -528,3 +660,11 @@ export const LAB_FOCUS_AREAS: LabFocusArea[] = [
   { id: "composites-lab", name: "Composite & Polymer Matrices", scope: "Reinforced Systems" },
   { id: "sem-xrd", name: "Electron Microscopy & XRD", scope: "Phase Characterization" },
 ];
+
+/** Takımın iletişim ve sosyal medya hesapları. */
+export const CONTACT_EMAIL = "itumatrix@gmail.com";
+export const LINKEDIN_URL = "https://www.linkedin.com/company/itumatrix/";
+export const INSTAGRAM_URL = "https://www.instagram.com/itumatrix/";
+
+/** Takıma katılım başvuru formu. */
+export const JOIN_FORM_URL = "https://forms.gle/orVSoYkhxwvAL4oZA";

@@ -13,7 +13,6 @@ export type StageModelType = LatticeSystem;
 
 export interface CrystalLatticeModelProps {
   latticeType: StageModelType;
-  isPaused?: boolean;
   accentHex?: string;
 }
 
@@ -28,7 +27,6 @@ const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
 export function CrystalLatticeModel({
   latticeType,
-  isPaused = false,
   accentHex = "#21D4FD",
 }: CrystalLatticeModelProps) {
   const groupRef = useRef<THREE.Group | null>(null);
@@ -37,15 +35,17 @@ export function CrystalLatticeModel({
   const geometries = useMemo(() => {
     const hostAtom = new THREE.SphereGeometry(0.115, 28, 28);
     const soluteAtom = new THREE.SphereGeometry(0.14, 32, 32);
+    const minorAtom = new THREE.SphereGeometry(0.085, 24, 24);
     const bondStrut = new THREE.CylinderGeometry(0.018, 0.018, 1, 12);
     const cellStrut = new THREE.CylinderGeometry(0.011, 0.011, 1, 10);
-    return { hostAtom, soluteAtom, bondStrut, cellStrut };
+    return { hostAtom, soluteAtom, minorAtom, bondStrut, cellStrut };
   }, []);
 
   useEffect(() => {
     return () => {
       geometries.hostAtom.dispose();
       geometries.soluteAtom.dispose();
+      geometries.minorAtom.dispose();
       geometries.bondStrut.dispose();
       geometries.cellStrut.dispose();
     };
@@ -91,7 +91,7 @@ export function CrystalLatticeModel({
   }, [latticeData]);
 
   useFrame((state, delta) => {
-    if (!groupRef.current || isPaused || prefersReducedMotion) return;
+    if (!groupRef.current || prefersReducedMotion) return;
     groupRef.current.rotation.y += delta * 0.16;
     groupRef.current.rotation.x =
       Math.sin(state.clock.elapsedTime * 0.25) * 0.06;
@@ -105,7 +105,13 @@ export function CrystalLatticeModel({
           <mesh
             key={`atom-${latticeType}-${idx}`}
             position={atom.position}
-            geometry={isSolute ? geometries.soluteAtom : geometries.hostAtom}
+            geometry={
+              isSolute
+                ? geometries.soluteAtom
+                : atom.role === "minor"
+                  ? geometries.minorAtom
+                  : geometries.hostAtom
+            }
           >
             {isSolute ? (
               <meshStandardMaterial
@@ -114,6 +120,12 @@ export function CrystalLatticeModel({
                 emissiveIntensity={0.28}
                 metalness={0.85}
                 roughness={0.14}
+              />
+            ) : atom.role === "minor" ? (
+              <meshStandardMaterial
+                color="#F4F4F5"
+                metalness={0.15}
+                roughness={0.35}
               />
             ) : (
               <meshStandardMaterial

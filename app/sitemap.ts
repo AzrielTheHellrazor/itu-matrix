@@ -1,22 +1,21 @@
 import type { MetadataRoute } from "next";
 import { PROJECT_SLUGS } from "@/data/i18n";
+import { CONTENT_UPDATED, LOCALES, SITE_URL, localePath } from "@/data/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const lastModified = new Date("2026-12-26T00:00:00.000Z");
+  const paths = ["", ...PROJECT_SLUGS];
 
-  return [
-    {
-      url: siteUrl,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    ...PROJECT_SLUGS.map((slug) => ({
-      url: `${siteUrl}/${slug}`,
-      lastModified,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
-  ];
+  return paths.flatMap((path) =>
+    LOCALES.map((lang) => ({
+      url: `${SITE_URL}${localePath(lang, path)}`,
+      lastModified: CONTENT_UPDATED,
+      changeFrequency: path ? ("monthly" as const) : ("weekly" as const),
+      priority: path ? 0.8 : 1,
+      alternates: {
+        languages: Object.fromEntries(
+          LOCALES.map((l) => [l, `${SITE_URL}${localePath(l, path)}`])
+        ),
+      },
+    }))
+  );
 }

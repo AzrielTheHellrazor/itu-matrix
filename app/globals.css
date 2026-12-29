@@ -14,8 +14,18 @@
 
   /* Restrained JetBrains-Inspired Accents */
   --accent-cyan: #21D4FD;
-  --accent-purple: #AF52DE;
+  --accent-purple: #8B3FD1;
   --accent-amber: #F59E0B;
+
+  /* Research Theme Colors */
+  --theme-sustainable: #34D399;
+  --theme-aerospace: #F87171;
+  --theme-energy: #60A5FA;
+  --theme-multifunctional: #C084FC;
+
+  /* Extra department colors for the team table */
+  --dept-electrical: #F472B6;
+  --dept-biology: #A3E635;
 
   /* Typography Colors (WCAG AA/AAA Compliant on #0B0B0E and #111115) */
   --text-primary: #F4F4F5;
@@ -26,6 +36,14 @@
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-active: rgba(255, 255, 255, 0.18);
   --glass-fill: rgba(11, 11, 14, 0.85);
+
+  /* Graphene-inspired violet backdrop */
+  --graphene-opacity: 0.6;
+  --card-glow: 255, 255, 255;
+  --graphene-lights-opacity: 1;
+  --graphene-spotlight-opacity: 0.8;
+  --graphene-glow-1: rgba(126, 34, 206, 0.16);
+  --graphene-glow-2: rgba(91, 33, 182, 0.10);
 }
 
 html.light {
@@ -36,8 +54,16 @@ html.light {
   --bg-surface-hover: #E8EBF0;
 
   --accent-cyan: #0284C7;
-  --accent-purple: #7C3AED;
+  --accent-purple: #6D28D9;
   --accent-amber: #D97706;
+
+  --theme-sustainable: #047857;
+  --theme-aerospace: #DC2626;
+  --theme-energy: #2563EB;
+  --theme-multifunctional: #7C3AED;
+
+  --dept-electrical: #BE185D;
+  --dept-biology: #4D7C0F;
 
   --text-primary: #111115;
   --text-secondary: #52525B;
@@ -46,6 +72,13 @@ html.light {
   --border-subtle: rgba(17, 17, 21, 0.09);
   --border-active: rgba(17, 17, 21, 0.22);
   --glass-fill: rgba(248, 249, 251, 0.88);
+
+  --graphene-opacity: 0.62;
+  --card-glow: 0, 0, 0;
+  --graphene-lights-opacity: 0.45;
+  --graphene-spotlight-opacity: 0.5;
+  --graphene-glow-1: rgba(167, 139, 250, 0.22);
+  --graphene-glow-2: rgba(124, 58, 237, 0.08);
 }
 
 /* Light-mode utility overrides for dark-first Tailwind classes */
@@ -121,8 +154,13 @@ html.light ::-webkit-scrollbar-thumb:hover {
   --color-bg-surface-hover: #1D1D24;
 
   --color-accent-cyan: #21D4FD;
-  --color-accent-purple: #AF52DE;
+  --color-accent-purple: var(--accent-purple);
   --color-accent-amber: #F59E0B;
+
+  --color-theme-sustainable: var(--theme-sustainable);
+  --color-theme-aerospace: var(--theme-aerospace);
+  --color-theme-energy: var(--theme-energy);
+  --color-theme-multifunctional: var(--theme-multifunctional);
 
   --font-sans: var(--font-sans), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
@@ -142,6 +180,145 @@ body {
   font-family: var(--font-sans), 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
   overflow-x: clip;
   min-height: 100vh;
+}
+
+/* Graphene backdrop: a pre-rendered macro shot of a glossy graphene sheet
+   (public/graphene-backdrop.webp) with purple bokeh and depth of field, kept
+   dim and darkened toward the left so text stays readable. Fixed so it
+   stays put while content scrolls. */
+body {
+  isolation: isolate;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 85% -5%, var(--graphene-glow-1), transparent 65%),
+    radial-gradient(ellipse 60% 50% at -5% 105%, var(--graphene-glow-2), transparent 65%);
+  background-attachment: fixed;
+}
+
+.graphene-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.graphene-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/graphene-backdrop.webp") center / cover no-repeat;
+  opacity: var(--graphene-opacity);
+}
+
+.graphene-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, var(--bg-canvas) 0%, transparent 55%);
+  opacity: 0.55;
+}
+
+/* Out-of-focus lights drifting slowly over the lattice */
+.graphene-lights {
+  position: absolute;
+  inset: 0;
+  opacity: var(--graphene-lights-opacity);
+}
+
+.graphene-lights > span {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.5) 0%, rgba(139, 63, 209, 0.32) 45%, transparent 72%);
+  animation: graphene-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes graphene-drift {
+  from {
+    transform: translate3d(calc(var(--drift-x) * -1), calc(var(--drift-y) * -1), 0) scale(0.85);
+  }
+  to {
+    transform: translate3d(var(--drift-x), var(--drift-y), 0) scale(1.15);
+  }
+}
+
+/* Light under the mouse: a soft circle showing a brighter copy of the lattice */
+.graphene-spotlight {
+  position: absolute;
+  left: -320px;
+  top: -320px;
+  width: 640px;
+  height: 640px;
+  overflow: hidden;
+  background: radial-gradient(circle, rgba(139, 63, 209, 0.28), transparent 65%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  will-change: transform;
+}
+
+.graphene-spotlight-lattice {
+  position: absolute;
+  left: 320px;
+  top: 320px;
+  width: 100vw;
+  height: 100vh;
+  background: url("/graphene-backdrop.webp") center / cover no-repeat;
+  filter: brightness(1.9);
+  opacity: var(--graphene-spotlight-opacity);
+  will-change: transform;
+}
+
+/* Light theme uses its own render: the same black-glass lattice on a pale violet canvas */
+html.light .graphene-backdrop::before,
+html.light .graphene-spotlight-lattice {
+  background-image: url("/graphene-backdrop-light.webp");
+}
+
+/* Dark lattice behind dark text: fade it further on the text side */
+html.light .graphene-backdrop::after {
+  background: linear-gradient(100deg, rgba(248, 249, 251, 0.88) 0%, rgba(248, 249, 251, 0.7) 50%, rgba(248, 249, 251, 0.1) 85%);
+  opacity: 1;
+}
+
+/* On phones text spans the full width, so fade the lattice evenly */
+@media (max-width: 767px) {
+  html.light .graphene-backdrop::after {
+    background: rgba(248, 249, 251, 0.62);
+  }
+}
+
+html.light .graphene-spotlight {
+  background: radial-gradient(circle, rgba(139, 63, 209, 0.12), transparent 65%);
+}
+
+html.light .graphene-spotlight-lattice {
+  filter: saturate(1.2);
+}
+
+/* Card border glow that follows the mouse (position set by TiltCard) */
+.glow-card {
+  position: relative;
+}
+
+.glow-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--glow-x, 50%) var(--glow-y, 50%), rgba(var(--card-glow), 0.95) 0%, rgba(var(--card-glow), 0.5) 45%, transparent 85%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .glow-card:hover::after {
+    opacity: 1;
+  }
 }
 
 /* Monospace font stack */
@@ -166,6 +343,200 @@ code, kbd, samp, pre, .font-mono {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #32323A;
+}
+
+/*
+ * White rabbit: six separate bounds along its track, then it slips away beside
+ * the button. It only moves forward while airborne (30-84% of each bound), so
+ * the run lasts exactly six hop cycles.
+ */
+.rabbit-track {
+  position: relative;
+  display: block;
+  height: 48px;
+  container-type: inline-size;
+}
+
+.rabbit-run {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  animation: rabbit-run 5.4s linear infinite;
+}
+
+.rabbit-shadow {
+  position: absolute;
+  bottom: -2px;
+  left: 16%;
+  width: 62%;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(46, 16, 101, 0.55);
+  animation: rabbit-shadow 0.9s ease-in-out infinite;
+}
+
+.rabbit-hop {
+  position: relative;
+  display: block;
+  transform-origin: 40% 100%;
+  animation: rabbit-hop 0.9s ease-in-out infinite;
+}
+
+.rabbit-hind {
+  transform-origin: 34px 55px;
+  animation: rabbit-hind 0.9s ease-in-out infinite;
+}
+
+.rabbit-front {
+  transform-origin: 74px 56px;
+  animation: rabbit-front 0.9s ease-in-out infinite;
+}
+
+.rabbit-ear {
+  transform-origin: 90px 23px;
+  animation: rabbit-ear 0.9s ease-in-out infinite;
+}
+
+@keyframes rabbit-run {
+  0% { transform: translateX(0); opacity: 0; }
+  4% { opacity: 1; }
+  5.0% { transform: translateX(0px); }
+  14.0% { transform: translateX(calc((100cqw - 100%) * 1 / 6)); }
+  21.67% { transform: translateX(calc((100cqw - 100%) * 1 / 6)); }
+  30.67% { transform: translateX(calc((100cqw - 100%) * 2 / 6)); }
+  38.33% { transform: translateX(calc((100cqw - 100%) * 2 / 6)); }
+  47.33% { transform: translateX(calc((100cqw - 100%) * 3 / 6)); }
+  55.0% { transform: translateX(calc((100cqw - 100%) * 3 / 6)); }
+  64.0% { transform: translateX(calc((100cqw - 100%) * 4 / 6)); }
+  71.67% { transform: translateX(calc((100cqw - 100%) * 4 / 6)); }
+  80.67% { transform: translateX(calc((100cqw - 100%) * 5 / 6)); }
+  88.33% { transform: translateX(calc((100cqw - 100%) * 5 / 6)); }
+  97.33% { transform: translateX(calc(100cqw - 100%)); }
+  97% { opacity: 1; }
+  100% { transform: translateX(calc(100cqw - 100%)); opacity: 0; }
+}
+
+/* Land and settle, crouch, spring up, tip over the top, come down front first */
+@keyframes rabbit-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(0) scale(1.07, 0.86); }
+  38% { transform: translateY(-7px) rotate(-20deg) scale(0.98, 1.05); }
+  56% { transform: translateY(-16px) rotate(-3deg); }
+  74% { transform: translateY(-8px) rotate(14deg); }
+  86% { transform: translateY(0) rotate(5deg) scale(1.03, 0.95); }
+}
+
+@keyframes rabbit-shadow {
+  0%, 25%, 86%, 100% { transform: scaleX(1); opacity: 1; }
+  56% { transform: scaleX(0.6); opacity: 0.45; }
+}
+
+@keyframes rabbit-hind {
+  0%, 24%, 100% { transform: translate(-7px, 14px) rotate(-122deg) scale(0.95, 0.9); }
+  38% { transform: translate(0, 2px) rotate(-22deg); }
+  56% { transform: translate(0, 4px) rotate(-48deg) scale(0.85); }
+  76% { transform: translate(-4px, 10px) rotate(-104deg) scale(0.9); }
+}
+
+@keyframes rabbit-front {
+  0%, 24%, 100% { transform: rotate(46deg) scale(0.76); }
+  38% { transform: rotate(82deg) scale(0.6); }
+  56% { transform: rotate(58deg) scale(0.62); }
+  78% { transform: rotate(28deg) scale(0.8); }
+}
+
+@keyframes rabbit-ear {
+  0%, 100% { transform: rotate(16deg); }
+  20% { transform: rotate(22deg); }
+  45% { transform: rotate(-4deg); }
+  80% { transform: rotate(24deg); }
+}
+
+/* Wordmark: a blade of light crosses the letters in 1.5s, then rests until 30s are up */
+.wordmark-blade {
+  visibility: hidden;
+}
+
+.wordmark-blade.is-running {
+  animation: wordmark-blade 30s linear 2s infinite;
+}
+
+@keyframes wordmark-blade {
+  0% {
+    visibility: visible;
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  5% { visibility: visible; transform: translateX(2860px); }
+  5.1%, 100% { visibility: hidden; transform: translateX(2860px); }
+}
+
+/* Award strip: gold tint, a slowly pulsing golden halo and a light sweep */
+.award-glow {
+  position: relative;
+  border-color: color-mix(in srgb, #FBBF24 60%, transparent);
+  background: linear-gradient(120deg, rgba(251, 191, 36, 0.26), rgba(251, 191, 36, 0.08) 60%, rgba(251, 191, 36, 0.2)), var(--bg-surface);
+  box-shadow: 0 6px 26px -4px rgba(251, 191, 36, 0.45);
+}
+
+.award-glow::before,
+.award-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.award-glow::before {
+  box-shadow: 0 8px 40px 0 rgba(251, 191, 36, 0.6);
+  opacity: 0;
+  animation: join-breathe 3.6s ease-in-out infinite;
+}
+
+.award-glow::after {
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 236, 179, 0.4) 50%, transparent 58%) no-repeat 160% 0 / 250% 100%;
+  animation: join-sweep 6s ease-in-out infinite;
+}
+
+/* "Join us" row in the member list: a breathing glow and a light sweep every few seconds */
+.join-glow {
+  box-shadow: 0 0 22px -4px rgba(168, 85, 247, 0.75);
+}
+
+.join-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 38px 2px rgba(168, 85, 247, 0.85);
+  opacity: 0;
+  animation: join-breathe 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.join-glow:hover::before {
+  opacity: 1;
+  animation: none;
+}
+
+.join-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.5) 50%, transparent 58%) no-repeat 160% 0 / 250% 100%;
+  animation: join-sweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes join-breathe {
+  50% { opacity: 1; }
+}
+
+@keyframes join-sweep {
+  0%, 55% { background-position: 160% 0; }
+  100% { background-position: -60% 0; }
 }
 
 /* Reduced motion accessibility compliance */
