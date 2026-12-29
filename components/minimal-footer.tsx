@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { useSitePreferences } from "@/components/site-preferences";
 import { Reveal, RevealHeading } from "@/components/motion-effects";
+import { SocialLinks } from "@/components/social-links";
 import { TRANSLATIONS } from "@/data/i18n";
 
 const REVEAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -31,6 +32,7 @@ export function MinimalFooter() {
             <Reveal as="p" delay={0.15} className="text-sm text-zinc-400 leading-relaxed max-w-xl">
               {t.description}
             </Reveal>
+            <SocialLinks className="mt-6" />
           </div>
         </div>
 

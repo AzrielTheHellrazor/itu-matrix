@@ -41,7 +41,6 @@ export async function generateMetadata({
   const description = seo?.description ?? project.summary;
   const { siteName } = SEO_COPY[lang];
   const socialTitle = `${title} | ${siteName}`;
-  const image = project.detail?.figures?.[0]?.src;
 
   return {
     title,
@@ -57,17 +56,13 @@ export async function generateMetadata({
       url: localePath(lang, slug),
       locale: SEO_COPY[lang].ogLocale,
       siteName,
-      images: [
-        image
-          ? { url: image, alt: `${project.code} — ${project.title}` }
-          : { ...OG_IMAGE, alt: `${project.code} — ${project.title}` },
-      ],
+      images: [{ ...OG_IMAGE, alt: `${project.code} — ${project.title}` }],
     },
     twitter: {
       card: "summary_large_image",
       title: socialTitle,
       description,
-      images: [image ?? OG_IMAGE.url],
+      images: [OG_IMAGE.url],
     },
   };
 }
@@ -75,7 +70,6 @@ export async function generateMetadata({
 function projectJsonLd(lang: Lang, slug: string, project: SiteProject) {
   const home = `${SITE_URL}${localePath(lang)}`;
   const url = `${SITE_URL}${localePath(lang, slug)}`;
-  const figures = project.detail?.figures ?? [];
 
   return {
     "@context": "https://schema.org",
@@ -88,9 +82,6 @@ function projectJsonLd(lang: Lang, slug: string, project: SiteProject) {
         description: project.summary,
         url,
         parentOrganization: { "@id": `${SITE_URL}/#organization` },
-        ...(figures.length > 0 && {
-          image: figures.map((figure) => `${SITE_URL}${figure.src}`),
-        }),
       },
       {
         "@type": "BreadcrumbList",

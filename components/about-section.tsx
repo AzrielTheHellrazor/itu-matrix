@@ -56,31 +56,6 @@ export function AboutSection() {
           </Reveal>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
-          {[
-            { label: t.missionLabel, text: t.mission, accent: "text-zinc-400" },
-            { label: t.visionLabel, text: t.vision, accent: "text-zinc-400" },
-          ].map((block, idx) => (
-            <Reveal key={block.label} delay={idx * 0.15}>
-              <TiltCard
-                as="article"
-                data-testid={`about-${idx === 0 ? "mission" : "vision"}`}
-                maxTilt={4}
-                className="rounded-xl border border-white/[0.08] bg-surface p-6 sm:p-8"
-              >
-              <h3
-                className={`text-xs uppercase tracking-wider mb-3 ${block.accent}`}
-              >
-                {block.label}
-              </h3>
-              <p className="text-base text-zinc-300 leading-relaxed">
-                {block.text}
-              </p>
-              </TiltCard>
-            </Reveal>
-          ))}
-        </div>
-
         <div>
           <h3 className="text-xs tracking-[0.14em] uppercase text-zinc-400 mb-4">
             {t.areasLabel}

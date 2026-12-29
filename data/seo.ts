@@ -19,6 +19,9 @@ export const SITE_URL = (
     : "http://localhost:3000")
 ).replace(/\/$/, "");
 
+/** Date of the last content change, for the sitemap. Update it when the texts change. */
+export const CONTENT_UPDATED = "2026-12-30";
+
 /** `/tr`, `/en/ti64-ebm`, ... */
 export function localePath(lang: Lang, path = ""): string {
   const clean = path.replace(/^\/+/, "");
@@ -65,7 +68,7 @@ export const SEO_COPY: Record<
       "enerji malzemeleri",
       "rPET/PP kompozit",
       "Ti-6Al-4V",
-      "sert karbon anot",
+      "hibrit süperkapasitör",
     ],
     ogLocale: "tr_TR",
     ogImageAlt: "İTÜ MATRIX — Malzeme Ar-Ge ve İnovatif Çözümler Takımı",
@@ -88,7 +91,7 @@ export const SEO_COPY: Record<
       "energy materials",
       "rPET/PP composite",
       "Ti-6Al-4V",
-      "hard carbon anode",
+      "hybrid supercapacitor",
     ],
     ogLocale: "en_US",
     ogImageAlt: "ITU MATRIX — Materials R&D and Innovative Solutions Team",
@@ -108,34 +111,34 @@ export const PROJECT_SEO: Record<
     "eelisa-rpet-pp": {
       title: "Nanokil Takviyeli rPET/PP Kompozitler",
       description:
-        "Geri dönüştürülmüş PET'i PP içinde takviye fazına dönüştüren, 4. EELISA Bilimsel Öğrenci Yarışması'nda Special Award kazanan proje.",
+        "Otomotivde saf PP'nin yerini almayı hedefleyen, geri dönüştürülmüş PET takviyeli kompozit. 4. EELISA yarışmasında Special Award kazandı.",
     },
     "ti64-ebm": {
       title: "Ti-6Al-4V'de Isıl İşlem ve Kumlama",
       description:
         "Elektron ışınıyla ergitme (EBM) ile üretilen Ti-6Al-4V parçaların yüzey pürüzlülüğünün havacılık uygulamaları için azaltılması.",
     },
-    "apricot-hard-carbon": {
-      title: "Kayısı Çekirdeğinden Sert Karbon Anot",
+    "hybrid-supercapacitor": {
+      title: "Sürdürülebilir Hibrit Süperkapasitör",
       description:
-        "Kayısı çekirdeği kabuğundan sodyum iyon pilleri için azot ve fosfor katkılı sert karbon anot geliştirilmesi.",
+        "Batarya ile kapasitörün güçlü yanlarını tek cihazda dengeleyen, sürdürülebilir malzemelerle geliştirilen hibrit süperkapasitör projesi.",
     },
   },
   en: {
     "eelisa-rpet-pp": {
       title: "Nanoclay-Reinforced rPET/PP Composites",
       description:
-        "Turning recycled PET into a reinforcing phase inside PP: winner of the Special Award at the 4th EELISA Scientific Student Competition.",
+        "A recycled-PET-reinforced composite aiming to replace neat PP in cars. Special Award winner at the 4th EELISA Scientific Student Competition.",
     },
     "ti64-ebm": {
       title: "Heat Treatment and Blasting of Ti-6Al-4V",
       description:
         "Reducing the surface roughness of Ti-6Al-4V parts produced by Electron Beam Melting (EBM) for aerospace applications.",
     },
-    "apricot-hard-carbon": {
-      title: "Hard Carbon Anodes from Apricot Shells",
+    "hybrid-supercapacitor": {
+      title: "Sustainable Hybrid Supercapacitor",
       description:
-        "Developing nitrogen- and phosphorus-doped hard carbon anodes for sodium-ion batteries from apricot kernel shells.",
+        "A hybrid supercapacitor made from sustainable materials, balancing the strengths of batteries and capacitors in a single device.",
     },
   },
 };

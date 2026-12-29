@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useSitePreferences } from "@/components/site-preferences";
 import { TRANSLATIONS } from "@/data/i18n";
 import { Reveal, RevealHeading, TiltCard } from "@/components/motion-effects";
+import { ProjectAward } from "@/components/project-award";
 import { THEME_STYLES } from "@/components/theme-styles";
 
 export function MaterialsShowcase() {
@@ -34,12 +35,12 @@ export function MaterialsShowcase() {
           </Reveal>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:mb-28">
           {t.projects.map((project, idx) => {
             const href = `/${lang}/${project.id}`;
             const theme = THEME_STYLES[project.theme];
             return (
-              <Reveal key={project.id} delay={idx * 0.15}>
+              <Reveal key={project.id} delay={idx * 0.15} className="relative flex h-full flex-col">
                 <TiltCard
                   as="article"
                   data-testid={`research-card-${project.code}`}
@@ -96,6 +97,9 @@ export function MaterialsShowcase() {
                     </Link>
                   </div>
                 </TiltCard>
+                {project.award && (
+                  <ProjectAward award={project.award} below />
+                )}
               </Reveal>
             );
           })}

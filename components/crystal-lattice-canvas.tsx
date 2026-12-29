@@ -1,15 +1,13 @@
 "use client";
 
 import React, { Component, Suspense, useEffect, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import type { StageModelType } from "@/components/crystal-lattice-model";
 
 export interface CrystalLatticeCanvasProps {
   latticeType: StageModelType;
-  onResetNonce?: number;
   className?: string;
   children?: React.ReactNode;
 }
@@ -69,64 +67,8 @@ class WebGLErrorBoundary extends Component<
   }
 }
 
-function CameraRig({
-  resetNonce,
-  controlsRef,
-  isTransitioningRef,
-}: {
-  resetNonce: number;
-  controlsRef: React.RefObject<OrbitControlsImpl | null>;
-  isTransitioningRef: React.MutableRefObject<boolean>;
-}) {
-  const destPosRef = useRef(new THREE.Vector3(...DEFAULT_CAMERA_POS));
-  const destTargetRef = useRef(new THREE.Vector3(...DEFAULT_CAMERA_TARGET));
-  const hasMountedRef = useRef(false);
-
-  useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
-      return;
-    }
-    if (resetNonce > 0) {
-      isTransitioningRef.current = true;
-    }
-  }, [resetNonce, isTransitioningRef]);
-
-  useFrame((state, delta) => {
-    if (!isTransitioningRef.current) return;
-
-    destPosRef.current.set(...DEFAULT_CAMERA_POS);
-    destTargetRef.current.set(...DEFAULT_CAMERA_TARGET);
-
-    const step = Math.min(delta * 4.5, 0.22);
-    state.camera.position.lerp(destPosRef.current, step);
-
-    if (controlsRef.current) {
-      controlsRef.current.target.lerp(destTargetRef.current, step);
-      controlsRef.current.update();
-    }
-
-    const camDist = state.camera.position.distanceTo(destPosRef.current);
-    const targetDist = controlsRef.current
-      ? controlsRef.current.target.distanceTo(destTargetRef.current)
-      : 0;
-
-    if (camDist < 0.01 && targetDist < 0.01) {
-      state.camera.position.copy(destPosRef.current);
-      if (controlsRef.current) {
-        controlsRef.current.target.copy(destTargetRef.current);
-        controlsRef.current.update();
-      }
-      isTransitioningRef.current = false;
-    }
-  });
-
-  return null;
-}
-
 export function CrystalLatticeCanvas({
   latticeType,
-  onResetNonce = 0,
   className = "",
   children,
 }: CrystalLatticeCanvasProps) {
@@ -135,8 +77,6 @@ export function CrystalLatticeCanvas({
     () => true,
     () => false
   );
-  const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const isTransitioningRef = useRef<boolean>(false);
   const cleanupContextListenersRef = useRef<(() => void) | null>(null);
   const [contextLost, setContextLost] = useState<boolean>(false);
 
@@ -166,6 +106,8 @@ export function CrystalLatticeCanvas({
         <Canvas
           camera={{ position: DEFAULT_CAMERA_POS, fov: 38 }}
           dpr={[1, 2]}
+          // Measure the layout size: the hero scales this canvas while it fades in.
+          resize={{ offsetSize: true }}
           gl={{
             antialias: true,
             alpha: true,
@@ -217,14 +159,7 @@ export function CrystalLatticeCanvas({
               color="#AF52DE"
             />
 
-            <CameraRig
-              resetNonce={onResetNonce}
-              controlsRef={controlsRef}
-              isTransitioningRef={isTransitioningRef}
-            />
-
             <OrbitControls
-              ref={controlsRef}
               target={DEFAULT_CAMERA_TARGET}
               minDistance={2.4}
               maxDistance={6.8}
@@ -233,11 +168,8 @@ export function CrystalLatticeCanvas({
               dampingFactor={0.06}
               enableDamping={true}
               enablePan={false}
-              enableZoom={true}
+              enableZoom={false}
               touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
-              onStart={() => {
-                isTransitioningRef.current = false;
-              }}
             />
 
             {children}

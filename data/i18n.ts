@@ -1,5 +1,11 @@
 import type { Lang } from "@/components/site-preferences";
-import type { ResearchTheme, SiteProject, TeamRole } from "@/data/materials-data";
+import type {
+  Department,
+  LatticeSystem,
+  ResearchTheme,
+  SiteProject,
+  TeamRole,
+} from "@/data/materials-data";
 
 export interface FocusArea {
   id: ResearchTheme;
@@ -14,6 +20,7 @@ export interface SiteCopy {
     about: string;
     research: string;
     team: string;
+    contact: string;
     partners: string;
     toggleMenu: string;
     switchToLight: string;
@@ -21,25 +28,26 @@ export interface SiteCopy {
   };
   hero: {
     eyebrow: string;
-    headline: string;
-    subcopy: string;
+    brand: string;
+    teamName: string;
+    /** University and faculty, shown large; `identity` continues the sentence. */
+    identity: string;
+    missionLabel: string;
+    mission: string;
+    visionLabel: string;
+    vision: string;
     ctaResearch: string;
     ctaTeam: string;
     ctaJoin: string;
     loadingUnitCell: string;
-    resetCamera: string;
-    pauseRotation: string;
-    resumeRotation: string;
+    /** Button names for structures that have no common abbreviation. */
+    latticeLabels: Partial<Record<LatticeSystem, string>>;
   };
   about: {
     eyebrow: string;
     title: string;
     intro: string;
     facts: { label: string; value: string }[];
-    missionLabel: string;
-    mission: string;
-    visionLabel: string;
-    vision: string;
     areasLabel: string;
     areas: FocusArea[];
   };
@@ -51,7 +59,6 @@ export interface SiteCopy {
     labels: {
       problem: string;
       result: string;
-      figures: string;
       lead: string;
       team: string;
       guidance: string;
@@ -68,7 +75,18 @@ export interface SiteCopy {
     advisorLabel: string;
     boardLabel: string;
     auditLabel: string;
+    membersLabel: string;
+    departmentsLabel: string;
+    allDepartments: string;
+    departments: Record<Department, string>;
+    joinTitle: string;
+    joinCta: string;
     roles: Record<TeamRole, string>;
+  };
+  contact: {
+    title: string;
+    intro: string;
+    topics: { title: string; text: string; subject: string }[];
   };
   footer: {
     eyebrow: string;
@@ -87,24 +105,34 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       about: "About",
       research: "Research",
       team: "Team",
+      contact: "Contact",
       partners: "Affiliation",
       toggleMenu: "Toggle navigation menu",
       switchToLight: "Switch to light theme",
       switchToDark: "Switch to dark theme",
     },
     hero: {
-      eyebrow: "İTÜ · Materials R&D and Innovative Solutions Team",
-      headline:
-        "Engineering Matter from Atomic Lattice to Structural Performance",
-      subcopy:
-        "Founded in February 2026, ITU MATRIX is a student research team at Istanbul Technical University's Faculty of Chemical and Metallurgical Engineering, running R&D projects in aerospace, energy, sustainable and multifunctional materials.",
+      eyebrow: "Who We Are",
+      brand: "ITU MATRIX",
+      teamName: "Materials R&D and Innovative Solutions Team",
+      identity:
+        "We are a student project team at the ITU Faculty of Chemical and Metallurgical Engineering, researching aerospace, energy, sustainability and multifunctional materials.",
+      missionLabel: "Our Mission",
+      mission:
+        "By closely following current developments in materials science and technology and national priority research topics, and by bringing together the perspectives of students from different disciplines, we aim to take initiative in developing and realizing high-quality projects.",
+      visionLabel: "Our Vision",
+      vision:
+        "Through our work in current materials science and technology, to make our team and our university heard nationally and internationally and to represent them in the best possible way.",
       ctaResearch: "Explore Research",
       ctaTeam: "Meet the Team",
       ctaJoin: "Join Us",
       loadingUnitCell: "Loading Unit Cell",
-      resetCamera: "Reset 3D lattice camera",
-      pauseRotation: "Pause lattice rotation",
-      resumeRotation: "Resume lattice rotation",
+      latticeLabels: {
+        DIAMOND: "Diamond",
+        NACL: "NaCl",
+        FLUORITE: "CaF₂",
+        PEROVSKITE: "Perovskite",
+      },
     },
     about: {
       eyebrow: "About Us",
@@ -119,12 +147,6 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         { label: "Team Type", value: "Unique" },
         { label: "Team Room", value: "Faculty of Chemical & Metallurgical Engineering" },
       ],
-      missionLabel: "Our Mission",
-      mission:
-        "By closely following current developments in materials science and technology and national priority research topics, and by bringing together the perspectives of students from different disciplines, we aim to take initiative in developing and realizing high-quality projects.",
-      visionLabel: "Our Vision",
-      vision:
-        "Through our work in current materials science and technology, to make our team and our university heard nationally and internationally and to represent them in the best possible way.",
       areasLabel: "Focus Areas",
       areas: [
         {
@@ -135,7 +157,7 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         {
           id: "energy",
           name: "Energy Materials",
-          scope: "Biomass-derived hard carbon, energy storage",
+          scope: "Hybrid supercapacitors, energy storage",
         },
         {
           id: "sustainable",
@@ -153,12 +175,11 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       eyebrow: "",
       title: "Our Research Projects",
       subtitle:
-        "Summaries of three projects our team is running or has proposed.",
+        "Summaries of the three projects our team is working on.",
       detailCta: "Details",
       labels: {
         problem: "Challenge",
         result: "Outcome / Target",
-        figures: "Laboratory Micrographs & Plots",
         lead: "Project Lead",
         team: "Project Team",
         guidance: "Academic Advisor",
@@ -170,98 +191,87 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         {
           id: "eelisa-rpet-pp",
           code: "MAT-01",
-          title: "Nanoclay-Reinforced rPET/PP Microfibrillar Composites",
+          title: "Nanoclay-Reinforced Microfibrillar Composite",
           domain: "Sustainable Materials",
           summary:
-            "Turning recycled PET into a reinforcing phase inside a PP matrix. Supported by İTÜ BAP Project No. 48501 (EELISA), cold drawing improved the composite's strength, and the project won the Special Award at the 4th EELISA Scientific Student Competition in Madrid.",
+            "Turning recycled PET into a reinforcing phase inside polypropylene (PP) to develop a more sustainable composite that can replace neat PP in the automotive industry.",
           theme: "sustainable",
+          award: {
+            name: "Special Award",
+            event: "4th EELISA Scientific Student Competition, Madrid, Spain",
+            funding: "Supported by İTÜ BAP LÖKAP-E",
+          },
           detail: {
-            badge: "MAT-01 · İTÜ BAP Project No. 48501 · EELISA Communities",
+            badge:
+              "MAT-01 · İTÜ BAP LÖKAP-E · Project No. 48501",
             title:
               "Production and Performance Evaluation of Nanoclay-Reinforced rPET/PP Microfibrillar Composites",
             problem:
-              "Every time PET is mechanically recycled, its polymer chains get shorter, so the material becomes weaker and more brittle. That makes recycled PET (rPET) hard to reuse in demanding applications. Simply blending rPET with polypropylene (PP) does not solve this: the two plastics do not mix, much like oil and water. rPET stays in PP as coarse droplets, and the weak bond between the two phases prevents load from being transferred. The question is how to turn rPET from a weak spot into a reinforcement inside PP.",
+              "Light, inexpensive and easy to process, polypropylene is found in many car parts, from bumpers to interior trim. But neat PP is made from fossil resources, a dependence at odds with the industry's sustainability goals, and its limited strength and stiffness mean a replacement should offer more. Meanwhile, large amounts of PET waste are still waiting for a second life.",
             result:
-              "Cold drawing raised the composite's tensile strength compared with the undrawn samples. SEM showed rPET stretched into aligned, fibril-like structures (with some droplets remaining), and melt rheology confirmed that the drawn composite behaves more elastically and with higher viscosity, especially at low frequencies.",
-            figures: [
-              {
-                src: "/projects/eelisa-rpet-pp/stress-strain.png",
-                caption:
-                  "Stress-strain curves of the drawn and undrawn composites: the drawn composite carries a higher load.",
-                kind: "plot",
-              },
-              {
-                src: "/projects/eelisa-rpet-pp/sem-undrawn.webp",
-                caption:
-                  "SEM micrograph of the undrawn composite showing dominant droplet-like rPET domains.",
-                kind: "sem",
-              },
-              {
-                src: "/projects/eelisa-rpet-pp/sem-drawn.webp",
-                caption:
-                  "SEM micrograph of the drawn composite showing elongated fibril-like structures alongside residual droplets.",
-                kind: "sem",
-              },
-              {
-                src: "/projects/eelisa-rpet-pp/rheology-storage-modulus.png",
-                caption:
-                  "Storage modulus (G') vs. angular frequency (ω) for neat PP, undrawn, and drawn composites.",
-                kind: "plot",
-              },
-              {
-                src: "/projects/eelisa-rpet-pp/rheology-complex-viscosity.png",
-                caption:
-                  "Complex viscosity (η*) vs. angular frequency (ω) showing enhanced low-frequency melt elasticity in the drawn composite.",
-                kind: "plot",
-              },
-            ],
+              "We aim to develop a composite with recycled content that can replace neat PP in the automotive industry. By turning waste PET into microfibrils inside PP and supporting them with nanoclay, we make a reinforcement out of waste, aiming both to cut the use of fossil-based plastic and to improve mechanical performance.",
             lead: "Samet Gökberk Gök",
-            team:
-              "Samet Gökberk Gök, Selim Özbek, Sudenaz Karadeniz, Atahan Mert Akman, Cemre Haccacoğlu, Şevval Çapak",
+            team: [
+              "Samet Gökberk Gök",
+              "Selim Özbek",
+              "Sudenaz Karadeniz",
+              "Atahan Mert Akman",
+              "Cemre Haccacoğlu",
+              "Şevval Çapak",
+            ],
             guidance: "Prof. Dr. Mohammedreza Nofar",
           },
         },
         {
           id: "ti64-ebm",
           code: "MAT-02",
-          title: "Induction Heat Treatment and Grit Blasting of EBM Ti-6Al-4V",
+          title: "Induction Heat Treatment in Additive Manufacturing",
           domain: "Aerospace Materials",
           summary:
-            "Reducing the surface roughness of Ti-6Al-4V parts produced by Electron Beam Melting (EBM) for aerospace applications.",
+            "We aim to improve the rough surface of additively manufactured titanium parts for aerospace by combining induction heat treatment with grit blasting.",
           theme: "aerospace",
           detail: {
-            badge: "MAT-02 · TÜBİTAK 2209-A Research Proposal · 12 Months",
             title:
               "Effect of Grit Blasting after Induction Heat Treatment on the Surface Roughness of Additively Manufactured Ti-6Al-4V",
             problem:
-              "As-built EBM Ti-6Al-4V components exhibit high surface roughness and near-surface defects that limit fatigue life.",
+              "Additive manufacturing makes it possible to produce light, complex titanium parts that are hard to make by conventional routes, with less wasted material. But Ti-6Al-4V parts made by Electron Beam Melting (EBM) leave the printer with a rough surface. This roughness and near-surface defects give cracks a place to start, shortening the fatigue life of aerospace parts that work under repeated loads.",
             result:
-              "The project targets a significant reduction in the surface roughness of additively manufactured Ti-6Al-4V parts and aims to lay the groundwork for future fatigue studies.",
+              "By combining induction heat treatment, which heats quickly and locally, with grit blasting, we aim for a marked reduction in surface roughness. Our long-term goal is to bring the design freedom of additive manufacturing together with the reliability aerospace demands, and to lay the groundwork for future fatigue studies.",
             lead: "Arman Can",
-            team:
-              "Arman Can, Umut Öztürk, Ahmet Burak Ünlü, Muhammed Talha Yumuk, Ece Doğan, Samet Gökberk Gök",
+            team: [
+              "Arman Can",
+              "Umut Öztürk",
+              "Ahmet Burak Ünlü",
+              "Muhammed Talha Yumuk",
+              "Ece Doğan",
+              "Samet Gökberk Gök",
+            ],
             guidance: "Prof. Dr. Murat Baydoğan",
           },
         },
         {
-          id: "apricot-hard-carbon",
+          id: "hybrid-supercapacitor",
           code: "MAT-03",
-          title: "N/P-Doped Hard Carbon Anodes from Apricot Kernel Shells",
+          title: "Hybrid Supercapacitor",
           domain: "Energy Materials",
           summary:
-            "Developing nitrogen- and phosphorus-doped hard carbon anodes for sodium-ion batteries from apricot kernel shells, an agricultural by-product.",
+            "We aim to develop, from sustainable materials, a hybrid supercapacitor that balances the strengths of batteries and capacitors in a single device.",
           theme: "energy",
           detail: {
-            badge: "MAT-03 · TÜBİTAK 2209-A Research Proposal · 9 Months",
             title:
-              "Effect of Nitrogen and Phosphorus Doping Ratio and Final Carbonization Temperature on Hard Carbon Anodes Synthesized from Apricot Kernel Shells",
+              "Development of a Hybrid Supercapacitor from Sustainable Materials",
             problem:
-              "The sodium-storage performance of biomass-derived hard carbon depends strongly on its structure and surface chemistry. Achieving high capacity while limiting irreversible first-cycle loss remains a key challenge.",
+              "Batteries store a lot of energy but charge slowly; supercapacitors charge very quickly but store little. Hybrid supercapacitors bring the two together in one device. The real challenge is to find electrodes that deliver energy and power at the same time, without depending on fossil or scarce resources.",
             result:
-              "The project aims to develop an anode material that combines high reversible capacity, initial Coulombic efficiency, and cycling stability, while valorizing agricultural waste as a domestic sodium-ion battery precursor.",
+              "We aim to produce, from sustainable resources, a hybrid supercapacitor that approaches battery and capacitor performance at the same time. Starting with carbons made from agricultural waste such as apricot kernel shells, we are exploring different electrode materials and aim to develop every part of the device with the balance between energy and power in mind.",
             lead: "Ahmet Sungur Bedir",
-            team:
-              "Melikenur Ayan, Miray Orhan, Atahan Mert Akman, Samet Gökberk Gök, Ahmet Sungur Bedir",
+            team: [
+              "Melikenur Ayan",
+              "Miray Orhan",
+              "Atahan Mert Akman",
+              "Samet Gökberk Gök",
+              "Ahmet Sungur Bedir",
+            ],
             guidance: "Prof. Dr. Serdar Yaman",
           },
         },
@@ -271,10 +281,24 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       eyebrow: "Team",
       title: "The People Behind ITU MATRIX",
       subtitle:
-        "Our 2026–2027 executive board and audit committee.",
+        "Our 2026–2027 executive board, audit committee and team members. Pick a department to highlight its members.",
       advisorLabel: "Team Advisor",
       boardLabel: "Executive Board",
       auditLabel: "Audit Committee",
+      membersLabel: "Team Members",
+      departmentsLabel: "Filter by department",
+      allDepartments: "All",
+      departments: {
+        metallurgy: "Metallurgical & Materials Eng.",
+        chemical: "Chemical Eng.",
+        chemistry: "Chemistry",
+        management: "Management Eng.",
+        control: "Control & Automation Eng.",
+        electronics: "Electronics & Communication Eng.",
+        biology: "Molecular Biology & Genetics",
+      },
+      joinTitle: "Want to join us? Follow the white rabbit...",
+      joinCta: "Join Us",
       roles: {
         captain: "Captain",
         viceCaptain: "Vice Captain",
@@ -292,6 +316,28 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         auditSubstitute: "Substitute Audit Member",
       },
     },
+    contact: {
+      title: "Get in Touch",
+      intro:
+        "Let's move materials science forward together. Reach us by e-mail or on social media for sponsorship, collaboration or any question you have.",
+      topics: [
+        {
+          title: "Sponsorship",
+          text: "Support our student R&D projects and share in what we build.",
+          subject: "ITU MATRIX: Sponsorship",
+        },
+        {
+          title: "Collaboration",
+          text: "Let's plan joint work with companies, research groups and student teams.",
+          subject: "ITU MATRIX: Collaboration",
+        },
+        {
+          title: "Your questions",
+          text: "Ask us anything about the team, our projects or joining us.",
+          subject: "ITU MATRIX: Question",
+        },
+      ],
+    },
     footer: {
       eyebrow: "Academic Affiliation",
       title: "ITU MATRIX",
@@ -308,23 +354,34 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       about: "Hakkımızda",
       research: "Araştırma",
       team: "Ekip",
+      contact: "İletişim",
       partners: "Bağlılık",
       toggleMenu: "Gezinme menüsünü aç/kapat",
       switchToLight: "Açık temaya geç",
       switchToDark: "Koyu temaya geç",
     },
     hero: {
-      eyebrow: "İTÜ · Malzeme Araştırma Geliştirme ve İnovatif Çözümler Takımı",
-      headline: "Atomik Kafesten Yapısal Performansa Malzeme Mühendisliği",
-      subcopy:
-        "Şubat 2026'da kurulan İTÜ MATRIX, İstanbul Teknik Üniversitesi Kimya-Metalurji Fakültesi bünyesinde havacılık, enerji, sürdürülebilirlik ve multifonksiyonel malzemeler alanlarında Ar-Ge projeleri yürüten bir öğrenci araştırma takımıdır.",
+      eyebrow: "Biz Kimiz?",
+      brand: "İTÜ MATRIX",
+      teamName: "Malzeme Araştırma Geliştirme ve İnovatif Çözümler Takımı",
+      identity:
+        "İTÜ Kimya–Metalurji Fakültesi bünyesinde havacılık, enerji, sürdürülebilirlik ve multifonksiyonel malzemeler üzerine araştırmalar yapan bir öğrenci proje takımıyız.",
+      missionLabel: "Misyonumuz",
+      mission:
+        "Malzeme bilimi ve teknolojileri alanındaki güncel gelişmeleri ve ulusal öncelikli araştırma konularını yakından takip ederek; farklı disiplinlerden öğrencilerin bakış açılarını bir araya getirerek, nitelikli projelerin geliştirilmesi ve hayata geçirilmesi yönünde girişimlerde bulunmayı amaçlamaktayız.",
+      visionLabel: "Vizyonumuz",
+      vision:
+        "Güncel malzeme bilimi ve teknoloji alanında yürüttüğümüz çalışmalar ile takımımızın ve okulumuzun adını ulusal ve uluslararası alanda sesini duyurarak en iyi şekilde temsil etmektir.",
       ctaResearch: "Araştırmaları İncele",
       ctaTeam: "Ekibi Tanı",
       ctaJoin: "Bize Katıl",
       loadingUnitCell: "Birim Hücre Yükleniyor",
-      resetCamera: "3B kafes kamerasını sıfırla",
-      pauseRotation: "Kafes dönüşünü duraklat",
-      resumeRotation: "Kafes dönüşünü sürdür",
+      latticeLabels: {
+        DIAMOND: "Elmas",
+        NACL: "NaCl",
+        FLUORITE: "CaF₂",
+        PEROVSKITE: "Perovskit",
+      },
     },
     about: {
       eyebrow: "Hakkımızda",
@@ -339,12 +396,6 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         { label: "Takım Türü", value: "Özgün" },
         { label: "Takım Odası", value: "Kimya-Metalurji Fakültesi" },
       ],
-      missionLabel: "Misyonumuz",
-      mission:
-        "Malzeme bilimi ve teknolojileri alanındaki güncel gelişmeleri ve ulusal öncelikli araştırma konularını yakından takip ederek; farklı disiplinlerden öğrencilerin bakış açılarını bir araya getirerek, nitelikli projelerin geliştirilmesi ve hayata geçirilmesi yönünde girişimlerde bulunmayı amaçlamaktayız.",
-      visionLabel: "Vizyonumuz",
-      vision:
-        "Güncel malzeme bilimi ve teknoloji alanında yürüttüğümüz çalışmalar ile takımımızın ve okulumuzun adını ulusal ve uluslararası alanda sesini duyurarak en iyi şekilde temsil etmektir.",
       areasLabel: "Çalışma Alanlarımız",
       areas: [
         {
@@ -355,7 +406,7 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         {
           id: "energy",
           name: "Enerji Malzemeleri",
-          scope: "Biyokütleden sert karbon, enerji depolama",
+          scope: "Hibrit süperkapasitörler, enerji depolama",
         },
         {
           id: "sustainable",
@@ -373,12 +424,11 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       eyebrow: "",
       title: "Araştırma Projelerimiz",
       subtitle:
-        "Takımımızın yürüttüğü ve başvurusunu yaptığı üç projenin özeti.",
+        "Takımımızın üzerinde çalıştığı üç projenin özeti.",
       detailCta: "Detaylar",
       labels: {
         problem: "Problem",
         result: "Sonuç / Hedef",
-        figures: "Laboratuvar Görselleri ve Grafikler",
         lead: "Proje Ekip Lideri",
         team: "Proje Ekibi",
         guidance: "Akademik Danışman",
@@ -390,98 +440,87 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         {
           id: "eelisa-rpet-pp",
           code: "MAT-01",
-          title: "Nanokil Takviyeli rPET/PP Mikrofibriler Kompozitler",
+          title: "Nanokil Takviyeli Mikrofibriler Kompozit",
           domain: "Sürdürülebilir Malzemeler",
           summary:
-            "Geri dönüştürülmüş PET'i PP matris içinde takviye fazına dönüştüren proje. İTÜ BAP 48501 (EELISA) destekli çalışmada soğuk çekme kompozitin dayanımını artırdı; proje 4. EELISA Bilimsel Öğrenci Yarışması'nda (Madrid) Special Award kazandı.",
+            "Geri dönüştürülmüş PET'i polipropilen (PP) içinde takviye fazına dönüştürerek otomotiv endüstrisinde saf PP'nin yerini alabilecek, daha sürdürülebilir bir kompozit geliştiriyoruz.",
           theme: "sustainable",
+          award: {
+            name: "Special Award (Özel Ödül)",
+            event: "4. EELISA Bilimsel Öğrenci Yarışması, Madrid, İspanya",
+            funding: "İTÜ BAP LÖKAP-E desteğiyle",
+          },
           detail: {
-            badge: "MAT-01 · İTÜ BAP Proje No: 48501 · EELISA Topluluklar",
+            badge:
+              "MAT-01 · İTÜ BAP LÖKAP-E · Proje No: 48501",
             title:
               "Nanokil Takviyeli rPET/PP Mikrofibriler Kompozitlerin Üretimi ve Performansının Değerlendirilmesi",
             problem:
-              "PET her mekanik geri dönüşümden geçtiğinde polimer zincirleri kısalır; bu yüzden malzeme giderek zayıflar ve kırılganlaşır. Bu da geri dönüştürülmüş PET'in (rPET) zorlu uygulamalarda yeniden kullanılmasını zorlaştırır. rPET'i polipropilenle (PP) doğrudan karıştırmak da sorunu çözmez: Bu iki plastik, su ile yağ gibi birbirine karışmaz. rPET, PP'nin içinde iri damlacıklar halinde kalır ve iki faz arasındaki zayıf bağ, yükün aktarılmasını engeller. Projenin cevap aradığı soru şu: rPET, PP'nin içinde zayıf nokta olmak yerine bir takviye elemanına nasıl dönüştürülebilir?",
+              "Polipropilen; hafifliği, düşük maliyeti ve kolay işlenmesiyle otomotivde tampondan iç trime kadar pek çok parçada kullanılıyor. Ancak saf PP fosil kaynaklardan üretiliyor ve bu bağımlılık, sektörün sürdürülebilirlik hedefleriyle çelişiyor. Üstelik saf PP'nin dayanımı ve rijitliği sınırlı olduğundan birçok parçada takviye gerekiyor. Diğer yanda ise yeniden değerlendirilmeyi bekleyen büyük miktarda PET atığı var.",
             result:
-              "Soğuk çekme, kompozitin çekme dayanımını çekilmemiş numunelere göre artırdı. SEM görüntülerinde rPET'in yönlenmiş, fibril benzeri yapılara dönüştüğü (yer yer damlacıklar kalsa da) görüldü. Eriyik reolojisi de çekilmiş kompozitin özellikle düşük frekanslarda daha elastik ve daha viskoz davrandığını doğruladı.",
-            figures: [
-              {
-                src: "/projects/eelisa-rpet-pp/stress-strain.png",
-                caption:
-                  "Çekilmiş ve çekilmemiş kompozitlerin gerilme-birim şekil değiştirme eğrileri: çekilmiş kompozit daha yüksek yük taşıyor.",
-                kind: "plot",
-              },
-              {
-                src: "/projects/eelisa-rpet-pp/sem-undrawn.webp",
-                caption:
-                  "Çekilmemiş kompozitin SEM görüntüsü: baskın damlacık yapılı rPET fazları.",
-                kind: "sem",
-              },
-              {
-                src: "/projects/eelisa-rpet-pp/sem-drawn.webp",
-                caption:
-                  "Çekilmiş kompozitin SEM görüntüsü: yönlenmiş fibril benzeri yapılar ve kısmi damlacık kalıntıları.",
-                kind: "sem",
-              },
-              {
-                src: "/projects/eelisa-rpet-pp/rheology-storage-modulus.png",
-                caption:
-                  "Saf PP, çekilmemiş ve çekilmiş kompozitler için depolama modülü (G') - açısal frekans (ω) karşılaştırması.",
-                kind: "plot",
-              },
-              {
-                src: "/projects/eelisa-rpet-pp/rheology-complex-viscosity.png",
-                caption:
-                  "Kompleks viskozite (η*) - açısal frekans (ω) grafiği: çekilmiş kompozitte düşük frekans eriyik elastisitesi artışı.",
-                kind: "plot",
-              },
-            ],
+              "Otomotiv endüstrisinde saf PP'nin yerini alabilecek, geri dönüştürülmüş içerikli bir kompozit geliştirmeyi hedefliyoruz. Atık PET'i PP içinde mikrofibrillere dönüştürüp nanokille destekleyerek bir atığı takviye malzemesine çeviriyor, hem fosil kaynaklı plastik kullanımını azaltmayı hem de mekanik performansı artırmayı amaçlıyoruz.",
             lead: "Samet Gökberk Gök",
-            team:
-              "Samet Gökberk Gök, Selim Özbek, Sudenaz Karadeniz, Atahan Mert Akman, Cemre Haccacoğlu, Şevval Çapak",
+            team: [
+              "Samet Gökberk Gök",
+              "Selim Özbek",
+              "Sudenaz Karadeniz",
+              "Atahan Mert Akman",
+              "Cemre Haccacoğlu",
+              "Şevval Çapak",
+            ],
             guidance: "Prof. Dr. Mohammedreza Nofar",
           },
         },
         {
           id: "ti64-ebm",
           code: "MAT-02",
-          title: "EBM Ti-6Al-4V'de İndüksiyon Isıl İşlemi ve Kumlama",
+          title: "Eklemeli İmalatta İndüksiyon Isıl İşlemi",
           domain: "Havacılık ve Uzay Malzemeleri",
           summary:
-            "Elektron ışınıyla ergitme (EBM) ile üretilen Ti-6Al-4V parçaların yüzey pürüzlülüğünün havacılık uygulamaları için azaltılması.",
+            "Havacılık için eklemeli imalatla üretilen titanyum parçaların pürüzlü yüzeyini, indüksiyon ısıl işlemi ve basınçlı kumlamayı bir araya getirerek iyileştirmeyi amaçlıyoruz.",
           theme: "aerospace",
           detail: {
-            badge: "MAT-02 · TÜBİTAK 2209-A Araştırma Önerisi · 12 Ay",
             title:
               "Eklemeli İmalat ile Üretilen Ti-6Al-4V Alaşımında İndüksiyon Isıl İşlemi Sonrası Basınçlı Kumlamanın Yüzey Pürüzlülüğüne Etkisi",
             problem:
-              "EBM ile üretilen Ti-6Al-4V parçalarda yüksek yüzey pürüzlülüğü ve yüzeye yakın iç kusurlar yorulma ömrünü sınırlar.",
+              "Eklemeli imalat, geleneksel yöntemlerle üretilmesi zor, hafif ve karmaşık titanyum parçaları daha az malzeme israfıyla üretmenin yolunu açıyor. Ancak elektron ışınıyla ergitme (EBM) ile üretilen Ti-6Al-4V parçalar yazıcıdan pürüzlü bir yüzeyle çıkıyor. Bu pürüzler ve yüzeye yakın kusurlar çatlak başlangıcı için uygun noktalar oluşturarak, tekrarlı yükler altında çalışan havacılık parçalarının yorulma ömrünü kısaltıyor.",
             result:
-              "Eklemeli imalatla üretilen Ti-6Al-4V parçaların yüzey pürüzlülüğünde anlamlı bir azalma sağlanması ve sonraki yorulma çalışmalarına temel oluşturulması hedeflenmektedir.",
+              "Hızlı ve bölgesel ısıtma sağlayan indüksiyon ısıl işlemini basınçlı kumlamayla birleştirerek parçaların yüzey pürüzlülüğünü belirgin biçimde azaltmayı hedefliyoruz. Uzun vadeli amacımız, eklemeli imalatın tasarım özgürlüğünü havacılığın güvenilirlik beklentisiyle buluşturmak ve sonraki yorulma çalışmalarına temel oluşturmak.",
             lead: "Arman Can",
-            team:
-              "Arman Can, Umut Öztürk, Ahmet Burak Ünlü, Muhammed Talha Yumuk, Ece Doğan, Samet Gökberk Gök",
+            team: [
+              "Arman Can",
+              "Umut Öztürk",
+              "Ahmet Burak Ünlü",
+              "Muhammed Talha Yumuk",
+              "Ece Doğan",
+              "Samet Gökberk Gök",
+            ],
             guidance: "Prof. Dr. Murat Baydoğan",
           },
         },
         {
-          id: "apricot-hard-carbon",
+          id: "hybrid-supercapacitor",
           code: "MAT-03",
-          title: "Kayısı Çekirdeği Kabuğundan N/P Katkılı Sert Karbon Anot",
+          title: "Hibrit Süperkapasitör",
           domain: "Enerji Malzemeleri",
           summary:
-            "Tarımsal bir yan ürün olan kayısı çekirdeği kabuğundan sodyum iyon pilleri için azot ve fosfor katkılı sert karbon anot geliştirilmesi.",
+            "Batarya ile kapasitörün güçlü yanlarını tek cihazda dengeleyen bir hibrit süperkapasitörü sürdürülebilir malzemelerle geliştirmeyi amaçlıyoruz.",
           theme: "energy",
           detail: {
-            badge: "MAT-03 · TÜBİTAK 2209-A Araştırma Önerisi · 9 Ay",
             title:
-              "Kayısı Çekirdeği Kabuğundan Sert Karbon Anot Sentezinde Azot ve Fosfor Katkılama Oranı ile Son Karbonizasyon Sıcaklığının Etkisi",
+              "Sürdürülebilir Malzemelerle Hibrit Süperkapasitör Geliştirilmesi",
             problem:
-              "Biyokütleden üretilen sert karbonun sodyum depolama performansı, malzemenin yapısına ve yüzey kimyasına güçlü biçimde bağlıdır. İlk çevrimdeki geri dönüşümsüz kaybı sınırlarken yüksek kapasiteye ulaşmak temel zorluktur.",
+              "Bataryalar yüksek enerji depolar ama yavaş şarj olur; süperkapasitörler ise çok hızlı şarj olur ama az enerji depolar. Hibrit süperkapasitörler bu iki dünyayı tek cihazda buluşturur. Asıl zorluk, enerji ile gücü aynı anda sunabilen elektrotları bulmak, bunu yaparken de fosil veya kısıtlı kaynaklara bağımlı kalmamaktır.",
             result:
-              "Yüksek tersinir kapasite, ilk çevrim Coulomb verimi ve çevrim kararlılığını bir arada sunan bir anot malzemesi geliştirilmesi ve kayısı çekirdeği kabuğunun yerli sodyum iyon pil hammaddesi olarak değerlendirilmesi hedeflenmektedir.",
+              "Batarya ve kapasitör performansına aynı anda yaklaşan bir hibrit süperkapasitörü sürdürülebilir kaynaklarla üretmeyi hedefliyoruz. Bunun için kayısı çekirdeği kabuğu gibi tarımsal atıklardan elde edilen karbonlardan başlayarak farklı elektrot malzemelerini araştırıyor, cihazın her parçasını enerji ile güç arasındaki dengeyi gözeterek geliştirmeyi amaçlıyoruz.",
             lead: "Ahmet Sungur Bedir",
-            team:
-              "Melikenur Ayan, Miray Orhan, Atahan Mert Akman, Samet Gökberk Gök, Ahmet Sungur Bedir",
+            team: [
+              "Melikenur Ayan",
+              "Miray Orhan",
+              "Atahan Mert Akman",
+              "Samet Gökberk Gök",
+              "Ahmet Sungur Bedir",
+            ],
             guidance: "Prof. Dr. Serdar Yaman",
           },
         },
@@ -491,10 +530,24 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       eyebrow: "Ekip",
       title: "İTÜ MATRIX Kadrosu",
       subtitle:
-        "2026–2027 dönemi yönetim kurulumuz ve denetleme kurulumuz.",
+        "2026–2027 dönemi yönetim kurulumuz, denetleme kurulumuz ve üyelerimiz. Bir bölüm seçerek o bölümün öğrencilerini öne çıkarabilirsin.",
       advisorLabel: "Takım Danışmanı",
       boardLabel: "Yönetim Kurulu",
       auditLabel: "Denetleme Kurulu",
+      membersLabel: "Takım Üyeleri",
+      departmentsLabel: "Bölüme göre filtrele",
+      allDepartments: "Tümü",
+      departments: {
+        metallurgy: "Metalurji ve Malzeme Müh.",
+        chemical: "Kimya Müh.",
+        chemistry: "Kimya",
+        management: "İşletme Müh.",
+        control: "Kontrol ve Otomasyon Müh.",
+        electronics: "Elektronik ve Haberleşme Müh.",
+        biology: "Moleküler Biyoloji ve Genetik",
+      },
+      joinTitle: "Bize katılmak istiyorsan beyaz tavşanı takip et...",
+      joinCta: "Bize Katıl",
       roles: {
         captain: "Kaptan",
         viceCaptain: "Kaptan Yardımcısı",
@@ -511,6 +564,28 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         auditMember: "Denetleme Kurulu Üyesi",
         auditSubstitute: "Yedek Denetleme Kurulu Üyesi",
       },
+    },
+    contact: {
+      title: "Bize Ulaşın",
+      intro:
+        "Malzeme bilimini birlikte ileri taşıyalım. Sponsorluk, iş birliği ve tüm sorularınız için bize e-posta veya sosyal medya hesaplarımız üzerinden ulaşabilirsiniz.",
+      topics: [
+        {
+          title: "Sponsorluk",
+          text: "Öğrenci Ar-Ge projelerimize destek olun, ortaya çıkan işin bir parçası olun.",
+          subject: "İTÜ MATRIX: Sponsorluk",
+        },
+        {
+          title: "İş birliği",
+          text: "Şirketler, araştırma grupları ve öğrenci takımlarıyla ortak çalışmalar planlayalım.",
+          subject: "İTÜ MATRIX: İş birliği",
+        },
+        {
+          title: "Sorularınız",
+          text: "Takımımız, projelerimiz veya aramıza katılmak hakkında merak ettiklerinizi sorun.",
+          subject: "İTÜ MATRIX: Soru",
+        },
+      ],
     },
     footer: {
       eyebrow: "Akademik Bağlılık",

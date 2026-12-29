@@ -16,12 +16,17 @@ import {
   languageAlternates,
   localePath,
 } from "@/data/seo";
-import { CLUB_INFO } from "@/data/materials-data";
+import {
+  CLUB_INFO,
+  CONTACT_EMAIL,
+  INSTAGRAM_URL,
+  LINKEDIN_URL,
+} from "@/data/materials-data";
 import "../globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -117,8 +122,8 @@ function organizationJsonLd(lang: "tr" | "en") {
       alternateName: "Istanbul Technical University",
       url: CLUB_INFO.institutionUrl,
     },
-    // Add the team's LinkedIn / Instagram URLs here once available.
-    sameAs: [] as string[],
+    email: CONTACT_EMAIL,
+    sameAs: [LINKEDIN_URL, INSTAGRAM_URL],
   };
 }
 

@@ -33,6 +33,7 @@ export function Navbar({ className = "" }: NavbarProps) {
     { href: "#about", label: t.about },
     { href: "#research", label: t.research },
     { href: "#team", label: t.team },
+    { href: "#contact", label: t.contact },
     { href: "#partners", label: t.partners },
   ];
 

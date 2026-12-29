@@ -1,13 +1,14 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { useSitePreferences } from "@/components/site-preferences";
 import { TRANSLATIONS, getProjectBySlug } from "@/data/i18n";
 import { Reveal, TiltCard } from "@/components/motion-effects";
+import { ProjectAward } from "@/components/project-award";
+import { ProjectTeam } from "@/components/project-team";
 import { THEME_STYLES } from "@/components/theme-styles";
 
 const REVEAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -80,11 +81,13 @@ export function ProjectDetailView({ slug }: { slug: string }) {
           <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-3xl">
             {project.summary}
           </p>
+          {project.award && <ProjectAward award={project.award} />}
         </motion.header>
 
         {/* Detailed narrative blocks */}
         {detail && (
           <div className="space-y-6 mb-14">
+            {detail.problem && detail.result && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Reveal delay={0.1}>
                 <TiltCard as="section" maxTilt={3} className="rounded-xl border border-white/[0.08] bg-surface p-6">
@@ -114,78 +117,13 @@ export function ProjectDetailView({ slug }: { slug: string }) {
                 </TiltCard>
               </Reveal>
             </div>
-
-            {/* Laboratory figures gallery */}
-            {detail.figures && detail.figures.length > 0 && (
-              <section className="rounded-xl border border-white/[0.08] bg-surface p-6 sm:p-8">
-                <h2 className="text-xs uppercase tracking-[0.14em] text-zinc-400 mb-5">
-                  {t.labels.figures}
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {detail.figures.map((fig, idx) => (
-                    <Reveal
-                      as="figure"
-                      key={fig.src}
-                      delay={(idx % 2) * 0.12}
-                      className="rounded-lg border border-white/[0.08] bg-canvas overflow-hidden flex flex-col"
-                    >
-                      <div
-                        className={`relative w-full aspect-[4/3] ${
-                          fig.kind === "plot" ? "bg-white p-2" : "bg-black"
-                        }`}
-                      >
-                        <Image
-                          src={fig.src}
-                          alt={fig.caption}
-                          fill
-                          unoptimized
-                          className="object-contain"
-                        />
-                      </div>
-                      <figcaption className="p-3.5 text-xs text-zinc-400 leading-relaxed border-t border-white/[0.08]">
-                        {fig.caption}
-                      </figcaption>
-                    </Reveal>
-                  ))}
-                </div>
-              </section>
             )}
 
-            {/* Team & Advisor */}
-            {(detail.lead || detail.team || detail.guidance) && (
-              <Reveal as="section" className="rounded-xl border border-white/[0.08] bg-surface p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
-                {detail.lead && (
-                  <div>
-                    <h2 className="text-xs uppercase tracking-wider text-zinc-400 mb-2">
-                      {t.labels.lead}
-                    </h2>
-                    <p className="text-sm text-zinc-200 leading-relaxed">
-                      {detail.lead}
-                    </p>
-                  </div>
-                )}
-                {detail.team && (
-                  <div>
-                    <h2 className="text-xs uppercase tracking-wider text-zinc-400 mb-2">
-                      {t.labels.team}
-                    </h2>
-                    <p className="text-sm text-zinc-200 leading-relaxed">
-                      {detail.team}
-                    </p>
-                  </div>
-                )}
-                {detail.guidance && (
-                  <div>
-                    <h2 className="text-xs uppercase tracking-wider text-zinc-400 mb-2">
-                      {t.labels.guidance}
-                    </h2>
-                    <p className="text-sm text-zinc-200 leading-relaxed">
-                      {detail.guidance}
-                    </p>
-                  </div>
-                )}
-              </Reveal>
-            )}
+            <ProjectTeam
+              detail={detail}
+              labels={t.labels}
+              departments={TRANSLATIONS[lang].team.departments}
+            />
           </div>
         )}
 
